@@ -7,7 +7,7 @@ import {
   Lock, Megaphone, Wrench, UserCircle, FileText, Users,
   ChevronDown, ChevronUp, BookOpen, ShieldAlert, ChevronRight,
   Mail, MessageCircle, ClipboardList, CalendarClock, CheckCircle2,
-  Paperclip, History, MapPin, Info, AlertTriangle, Store,
+  Paperclip, History, MapPin, Info, AlertTriangle,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -50,6 +50,7 @@ export default function AjudaPage() {
         <ul className="list-disc pl-5 space-y-2 text-slate-300 text-sm">
           <li>Entre com o e-mail e a senha associados ao seu cadastro.</li>
           <li>Em Meu Perfil, confira e mantenha atualizados nome, telefone, WhatsApp, e-mail e demais informações disponíveis.</li>
+          <li>Confira também a unidade vinculada ao seu cadastro. A possibilidade de alterar a unidade pelo próprio perfil depende de uma configuração do condomínio. Se o campo não permitir alteração ou estiver incorreto, solicite ajuda à administração.</li>
           <li>Quando houver os campos correspondentes, informe nome para recados, telefone para recados, ponto de referência e link do Google Maps. Esses dados podem ajudar a administração e o prestador a localizar você ou o local do serviço.</li>
           <li>Cada pessoa que tiver cadastro próprio pode utilizar seu próprio login. Em caso de dificuldade de acesso, procure a administração do condomínio.</li>
           <li>Não compartilhe sua senha. Ao usar um computador ou celular compartilhado, encerre a sessão ao terminar.</li>
@@ -122,13 +123,13 @@ export default function AjudaPage() {
       cor: "bg-amber-900/30",
       conteudo: (
         <div className="space-y-3 text-slate-300 text-sm">
-          <p>VCTO é a data de vencimento/previsão indicada para o atendimento do chamado. Ela ajuda você a acompanhar quando o serviço está previsto.</p>
+          <p>VCTO é a data de vencimento/previsão indicada para o atendimento do chamado. Ela ajuda você a acompanhar a previsão informada no aplicativo.</p>
           <ul className="list-disc pl-5 space-y-2">
-            <li>A previsão inicial é calculada automaticamente em dias úteis: abertura até 12h em dia útil prevê o próximo dia útil; abertura após 12h prevê o segundo dia útil. Chamados abertos no sábado ou domingo começam a contar a partir do próximo dia útil.</li>
-            <li>O cálculo informado não considera feriados, salvo regra específica futura.</li>
-            <li>Se o prestador informar que precisa de mais tempo, converse com ele e alinhe uma nova data com a administração, quando necessário.</li>
-            <li>Depois de combinar a nova previsão, o morador pode atualizar o VCTO na tela de detalhes do chamado, quando a opção estiver disponível.</li>
-            <li>O síndico e o subsíndico também podem ajustar a data. O prestador não altera diretamente o VCTO pelo aplicativo.</li>
+            <li>Consulte a data exibida nos detalhes do chamado. O prazo pode considerar dias úteis e as regras de atendimento configuradas para o condomínio.</li>
+            <li>Se a previsão não estiver clara ou parecer incompatível com o combinado, converse com o prestador e, se necessário, com a administração.</li>
+            <li>Se o prestador precisar de mais tempo, alinhe uma nova previsão antes de atualizar a data.</li>
+            <li>Depois do alinhamento, o morador pode atualizar o VCTO na tela de detalhes quando a opção estiver disponível. O síndico e o subsíndico também podem ajustar a data.</li>
+            <li>O prestador registra o andamento e informa a necessidade de prazo adicional, mas não altera diretamente o VCTO pelo aplicativo.</li>
             <li>Não altere a data sem acordo: a atualização deve refletir a previsão realmente combinada.</li>
           </ul>
         </div>
@@ -223,48 +224,8 @@ export default function AjudaPage() {
       ),
     },
     {
-      id: "classificados",
-      titulo: "12. Classificados: anúncios entre moradores",
-      icone: <Store className="w-5 h-5 text-amber-400" />,
-      cor: "bg-amber-900/40",
-      conteudo: (
-        <div className="space-y-3 text-slate-300 text-sm">
-          <p>O módulo Classificados permite que moradores publiquem anúncios de compra, venda, procura, serviços, imóveis, doações e outros assuntos de interesse entre moradores. Ele não substitui os chamados de manutenção do condomínio.</p>
-          <p><strong>Consultar e pesquisar anúncios</strong></p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Acesse Classificados para consultar as publicações ativas.</li>
-            <li>Use a pesquisa por título ou descrição e os filtros de categoria para localizar anúncios.</li>
-            <li>Confira a descrição e as informações de contato apresentadas na publicação. Combine diretamente com o anunciante os detalhes da negociação.</li>
-          </ul>
-          <p><strong>Publicar um anúncio</strong></p>
-          <ol className="list-decimal pl-5 space-y-1">
-            <li>Escolha a categoria e indique se está oferecendo algo ou procurando.</li>
-            <li>Informe título e descrição. O título aceita até 100 caracteres e a descrição até 2.000.</li>
-            <li>O valor é opcional. Informe nome e telefone/WhatsApp para contato, se desejar.</li>
-            <li>É possível adicionar até 5 fotos, nos formatos JPG, PNG ou WEBP, com até 5 MB cada.</li>
-            <li>Ao enviar, a publicação segue a configuração do condomínio: publicação automática ou envio para aprovação administrativa.</li>
-          </ol>
-          <p><strong>Meus anúncios e edição</strong></p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>Em Meus Anúncios, acompanhe a situação das suas publicações, inclusive pendentes, ativas, rejeitadas, encerradas ou expiradas.</li>
-            <li>Na edição, é possível alterar categoria, tipo, título, descrição, valor, contato e fotos. Também é possível remover fotos, adicionar outras e reorganizar a ordem; a primeira será a foto principal.</li>
-            <li>A edição não altera o status nem renova a validade. Um anúncio expirado continua expirado depois de editado.</li>
-            <li>Um anúncio em processo de exclusão não pode ser editado.</li>
-          </ul>
-          <p><strong>Validade e renovação</strong></p>
-          <ul className="list-disc pl-5 space-y-1">
-            <li>A validade é definida pela configuração do condomínio. Quando não houver valor configurado, o sistema utiliza 30 dias.</li>
-            <li>Quando um anúncio expira, ele deixa de aparecer na lista pública. Consulte Meus Anúncios para verificar a situação e a opção Renovar, quando disponível.</li>
-            <li>A renovação de um anúncio ativo ou expirado reinicia o período de validade. Conforme a configuração, a publicação pode voltar automaticamente como ativa ou ficar pendente de aprovação.</li>
-            <li>Se a renovação ficar pendente, a nova publicação e a nova validade aguardam a aprovação. A exclusão programada é cancelada quando a renovação é solicitada.</li>
-          </ul>
-          <p className="text-amber-200">A edição e a renovação são ações diferentes: editar corrige o conteúdo; renovar solicita um novo período de publicação. O encerramento manual do anúncio não está descrito neste guia porque seu procedimento ainda não foi confirmado.</p>
-        </div>
-      ),
-    },
-    {
       id: "indicacoes",
-      titulo: "13. Profissionais indicados para serviços particulares",
+      titulo: "12. Profissionais indicados para serviços particulares",
       icone: <UserCircle className="w-5 h-5 text-teal-400" />,
       cor: "bg-teal-900/50",
       conteudo: (
@@ -272,6 +233,85 @@ export default function AjudaPage() {
           <li>Consulte a área de profissionais indicados para encontrar contatos de prestadores de serviços particulares, como eletricistas, pedreiros e piscineiros.</li>
           <li>Use os atalhos de telefone ou WhatsApp quando disponíveis.</li>
           <li>Essas indicações não são a mesma coisa que os responsáveis cadastrados para atender chamados do condomínio. A contratação particular é tratada diretamente entre o morador e o profissional.</li>
+          <li>Se quiser sugerir um profissional para a lista, entre em contato com o síndico ou com a administração. A inclusão depende da avaliação administrativa; não há formulário público de indicação nesta página.</li>
+        </ul>
+      ),
+    },
+    {
+      id: "agenda",
+      titulo: "13. Consultar a agenda do condomínio",
+      icone: <CalendarClock className="w-5 h-5 text-blue-400" />,
+      cor: "bg-blue-900/50",
+      conteudo: (
+        <ul className="list-disc pl-5 space-y-2 text-slate-300 text-sm">
+          <li>Acesse Agenda para consultar eventos, compromissos e informações publicados pela administração.</li>
+          <li>Utilize a visualização do calendário para navegar pelos meses e conferir as datas.</li>
+          <li>Observe também os bloqueios e períodos indisponíveis que estiverem apresentados.</li>
+          <li>A agenda é destinada à consulta dos eventos e das informações publicadas. Para solicitar o uso de uma área comum, acesse Reservas, quando essa opção estiver habilitada.</li>
+        </ul>
+      ),
+    },
+    {
+      id: "areas-comuns",
+      titulo: "14. Áreas comuns: regras e disponibilidade",
+      icone: <MapPin className="w-5 h-5 text-emerald-400" />,
+      cor: "bg-emerald-900/50",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>As áreas comuns podem ter regras diferentes de utilização. Antes de solicitar uma data, abra a área desejada e leia as condições exibidas no aplicativo.</p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Confira os dias e períodos disponíveis, a capacidade e eventuais limites de utilização.</li>
+            <li>Verifique as regras de antecedência, cancelamento, aprovação e possíveis taxas, quando informadas.</li>
+            <li>Consulte os bloqueios e períodos já ocupados. A disponibilidade exibida não significa, por si só, que uma solicitação já esteja aprovada.</li>
+            <li>Respeite as orientações de conservação, limpeza, segurança e horário de uso da área.</li>
+          </ul>
+        </div>
+      ),
+    },
+    {
+      id: "reservas",
+      titulo: "15. Solicitar, acompanhar e cancelar uma reserva",
+      icone: <ClipboardList className="w-5 h-5 text-purple-400" />,
+      cor: "bg-purple-900/50",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Acesse Reservas e escolha a área comum que deseja utilizar.</li>
+            <li>Consulte as datas e os períodos disponíveis e selecione uma opção permitida pelo sistema.</li>
+            <li>Preencha as informações solicitadas e envie a solicitação.</li>
+            <li>Acompanhe o status da reserva na própria área. Conforme as regras da área e os limites configurados, a reserva poderá ser aprovada automaticamente ou ficar aguardando aprovação.</li>
+            <li>Se precisar desistir, abra a sua reserva e utilize a opção de cancelamento, quando disponível. O cancelamento pelo morador respeita o prazo definido para aquela área.</li>
+          </ol>
+          <p className="text-amber-200">Aguarde a confirmação no aplicativo antes de considerar a reserva aprovada. Em caso de dúvida sobre taxa, prazo ou situação da solicitação, consulte as informações da área ou fale com a administração.</p>
+        </div>
+      ),
+    },
+    {
+      id: "pets-veiculos",
+      titulo: "16. Cadastro de pets e veículos",
+      icone: <Info className="w-5 h-5 text-teal-400" />,
+      cor: "bg-teal-900/50",
+      conteudo: (
+        <ul className="list-disc pl-5 space-y-2 text-slate-300 text-sm">
+          <li>Quando esses recursos estiverem disponíveis, acesse a área de cadastro vinculada à sua unidade para consultar ou atualizar as informações de pets e veículos.</li>
+          <li>Preencha os campos solicitados e confira os dados antes de salvar.</li>
+          <li>O morador pode consultar e gerenciar os registros vinculados à própria unidade, conforme as permissões do aplicativo. A administração também pode auxiliar na correção de informações.</li>
+          <li>Se o sistema permitir incluir fotos, escolha imagens adequadas e relacionadas ao cadastro.</li>
+          <li>Mantenha os registros atualizados e informe à administração quando houver mudança ou quando um cadastro não for mais necessário.</li>
+        </ul>
+      ),
+    },
+    {
+      id: "telefones-uteis",
+      titulo: "17. Telefones úteis",
+      icone: <MessageCircle className="w-5 h-5 text-green-400" />,
+      cor: "bg-green-900/50",
+      conteudo: (
+        <ul className="list-disc pl-5 space-y-2 text-slate-300 text-sm">
+          <li>Acesse Telefones Úteis para consultar os contatos disponibilizados pela administração.</li>
+          <li>Os registros podem apresentar nome, categoria, telefone, WhatsApp e informações complementares.</li>
+          <li>Quando houver atalhos de ligação ou WhatsApp, confira o contato antes de iniciar a comunicação.</li>
+          <li>Utilize os contatos com responsabilidade e, se encontrar algum dado desatualizado, avise a administração.</li>
         </ul>
       ),
     },
