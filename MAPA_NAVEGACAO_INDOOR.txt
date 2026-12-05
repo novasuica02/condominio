@@ -1,0 +1,174 @@
+﻿app\admin\agenda\page.tsx:30 redirect("/auth/login");
+app\admin\agenda\page.tsx:44 redirect("/protected");
+app\admin\areas-comuns\page.tsx:29 redirect("/auth/login");
+app\admin\areas-comuns\page.tsx:43 redirect("/protected");
+app\admin\moradores\page.tsx:29 redirect("/auth/login");
+app\admin\moradores\page.tsx:43 redirect("/protected");
+app\admin\periodos\page.tsx:29 redirect("/auth/login");
+app\admin\periodos\page.tsx:43 redirect("/protected");
+app\admin\periodos\periodos-client.tsx:353 href="/admin/areas-comuns"
+app\admin\reservas\page.tsx:30 redirect("/auth/login");
+app\admin\reservas\page.tsx:44 redirect("/protected");
+app\admin\reservas\reservas-client.tsx:311 href="/admin"
+app\admin\page.tsx:102 redirect("/auth/login");
+app\admin\page.tsx:112 redirect("/protected");
+app\admin\page.tsx:144 href={opcao.href}
+app\ajuda\page.tsx:489 <Link href="/ajuda/sindico" className="block">
+app\auth\confirm\route.ts:23 redirect(next);
+app\auth\confirm\route.ts:25 redirect(
+app\auth\confirm\route.ts:31 redirect(
+app\auth\logout\route.ts:7 redirect("/auth/login");
+app\auth\sign-up\form.tsx:150 window.location.href = "/protected";
+app\auth\sign-up\form.tsx:383 href="/auth/login"
+app\avisos\editar\[id]\form.tsx:251 window.location.href = "/avisos";
+app\avisos\editar\[id]\page.tsx:23 if (!user) redirect("/auth/login");
+app\avisos\editar\[id]\page.tsx:35 redirect("/avisos");
+app\avisos\editar\[id]\page.tsx:56 <Link href="/avisos">
+app\avisos\enviar\page.tsx:49 <Link href="/avisos">
+app\avisos\page.tsx:65 <Link href={`/avisos/editar/${aviso.id}`}>
+app\avisos\page.tsx:80 <a href={aviso.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-blue-900/30 hover:bg-blue-900/50 text-blue-300 border border-blue-800 px-4 py-2 rounded-md text-sm font-medium transition-colors">
+app\avisos\page.tsx:105 <a href={h.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm font-medium hover:underline bg-blue-900/20 px-3 py-1.5 rounded">
+app\avisos\page.tsx:139 <Link href="/avisos/enviar">
+app\avisos\page.tsx:144 <Link href="/novo-aviso">
+app\chamados\novo\page.tsx:609 href={contato.link}
+app\chamados\novo\page.tsx:622 <Link href="/chamados">
+app\chamados\novo\page.tsx:636 <Link href="/chamados">
+app\chamados\tipos\page.tsx:74 <Link href="/chamados">
+app\chamados\[id]\form.tsx:366 window.location.href = "/chamados";
+app\chamados\[id]\gerenciar.tsx:43 if (!user) redirect("/auth/login");
+app\chamados\[id]\gerenciar.tsx:76 <Link href="/chamados">
+app\chamados\[id]\gerenciar.tsx:94 redirect("/chamados");
+app\chamados\[id]\gerenciar.tsx:165 href={anexo.url}
+app\chamados\[id]\gerenciar.tsx:183 <Link href="/chamados">
+app\chamados\page.tsx:46 window.location.href = "/auth/login";
+app\chamados\page.tsx:167 <Link href="/chamados/tipos">
+app\chamados\page.tsx:178 <Link href="/prestadores">
+app\chamados\page.tsx:192 <Link href="/chamados/novo">
+app\chamados\page.tsx:226 href={`/chamados/${c.id}`}
+app\classificados\novo\page.tsx:61 router.replace("/auth/login");
+app\classificados\novo\page.tsx:80 router.replace("/chamados");
+app\classificados\novo\page.tsx:220 router.push("/classificados");
+app\classificados\novo\page.tsx:260 href="/classificados"
+app\classificados\[id]\editar\page.tsx:130 router.replace("/auth/login");
+app\classificados\[id]\editar\page.tsx:560 router.push("/classificados");
+app\classificados\[id]\editar\page.tsx:604 href="/classificados"
+app\classificados\lista.tsx:366 href="/classificados/novo"
+app\classificados\lista.tsx:432 href="/classificados/novo"
+app\classificados\lista.tsx:495 href={linkEdicao}
+app\classificados\lista.tsx:605 href={linkEdicao}
+app\classificados\lista.tsx:694 href="/classificados/novo"
+app\classificados\page.tsx:16 redirect("/auth/login");
+app\classificados\page.tsx:26 redirect("/auth/login");
+app\classificados\page.tsx:30 redirect("/chamados");
+app\configuracoes\notificacoes\page.tsx:50 router.replace("/auth/login");
+app\configuracoes\notificacoes\page.tsx:61 router.replace("/chamados");
+app\configuracoes\notificacoes\page.tsx:117 <Link href="/chamados">
+app\documentos\categorias\page.tsx:68 <Link href="/documentos">
+app\documentos\novo\page.tsx:78 window.location.href = "/documentos";
+app\documentos\novo\page.tsx:88 <Link href="/documentos">
+app\documentos\novo\page.tsx:95 <Link href="/documentos/categorias">
+app\documentos\page.tsx:42 href={doc.arquivo_url}
+app\documentos\page.tsx:72 <Link href="/protected">
+app\documentos\page.tsx:96 <Link href="/documentos/novo">
+app\moradores\lista.tsx:1648 href={`https://wa.me/${whatsapp}`}
+app\moradores\lista.tsx:1768 href={`https://wa.me/${normalizarWhatsApp(
+app\moradores\lista.tsx:1783 href={moradorSelecionado.link_google_maps}
+app\novo-aviso\page.tsx:77 router.push("/login");
+app\novo-aviso\page.tsx:220 router.push("/avisos");
+app\novo-aviso\page.tsx:263 onClick={() => router.push("/avisos")}
+app\novo-aviso\page.tsx:614 onClick={() => router.push("/avisos")}
+app\portaria\gestao\page.tsx:32 if (!user) redirect("/login");
+app\portaria\gestao\page.tsx:45 redirect("/portaria");
+app\portaria\gestao\page.tsx:96 href="/portaria"
+app\portaria\painel\operacao.tsx:248 href="/portaria"
+app\portaria\painel\page.tsx:34 redirect("/auth/login");
+app\portaria\painel\page.tsx:42 redirect("/");
+app\portaria\painel\page.tsx:64 redirect("/");
+app\portaria\page.tsx:24 redirect("/auth/login");
+app\portaria\page.tsx:35 redirect("/");
+app\portaria\page.tsx:78 redirect("/");
+app\portaria\page.tsx:141 href="/portaria/painel"
+app\portaria\page.tsx:169 href="/portaria/gestao"
+app\prestadores\page.tsx:1075 href={`tel:${telefoneLimpo}`}
+app\prestadores\page.tsx:1105 href={`https://wa.me/${whatsappLimpo}`}
+app\profissionais\gerenciar\page.tsx:441 href={`tel:+${normalizarNumero(p.telefone)}`}
+app\profissionais\gerenciar\page.tsx:451 href={`https://wa.me/${normalizarNumero(p.whatsapp)}`}
+app\profissionais\page.tsx:51 href={`https://wa.me/55${p.telefone.replace(/\D/g, '')}`}
+app\profissionais\page.tsx:61 href={`tel:${p.telefone.replace(/\D/g, '')}`}
+app\profissionais\page.tsx:93 <Link href="/profissionais/gerenciar">
+app\protected\agenda\page.tsx:16 redirect("/auth/login");
+app\protected\agenda\page.tsx:26 redirect("/protected");
+app\protected\agenda\page.tsx:30 redirect("/chamados");
+app\protected\agenda\page.tsx:37 redirect("/protected");
+app\protected\reservas\page.tsx:16 redirect("/auth/login");
+app\protected\reservas\page.tsx:26 redirect("/protected");
+app\protected\reservas\page.tsx:30 redirect("/chamados");
+app\protected\reservas\page.tsx:34 redirect("/admin/reservas");
+app\protected\reservas\page.tsx:42 redirect("/protected");
+app\protected\page.tsx:26 redirect("/auth/login");
+app\protected\page.tsx:42 redirect("/portaria/painel");
+app\protected\page.tsx:46 redirect("/chamados");
+app\protected\page.tsx:70 <Link href="/avisos" className="group">
+app\protected\page.tsx:85 <Link href="/chamados" className="group">
+app\protected\page.tsx:100 <Link href="/classificados" className="group">
+app\protected\page.tsx:115 <Link href="/documentos" className="group">
+app\protected\page.tsx:130 <Link href="/profissionais" className="group">
+app\protected\page.tsx:145 <Link href="/moradores" className="group">
+app\protected\page.tsx:160 <Link href="/perfil" className="group">
+app\protected\page.tsx:190 href="/protected/agenda"
+app\protected\page.tsx:198 href="/protected/reservas"
+app\protected\page.tsx:210 <Link href="/admin" className="group">
+app\protected\page.tsx:224 <Link href="/prestadores" className="group">
+app\protected\page.tsx:238 <Link href="/telefones-uteis/gerenciar" className="group">
+app\protected\painel.tsx:12 redirect("/auth/login");
+app\protected\painel.tsx:43 <Link href="/avisos" className="group">
+app\telefones-uteis\gerenciar\page.tsx:31 redirect("/auth/login");
+app\telefones-uteis\gerenciar\page.tsx:47 redirect("/protected");
+app\telefones-uteis\gerenciar\page.tsx:63 href="/protected"
+app\telefones-uteis\page.tsx:84 href="/"
+app\telefones-uteis\page.tsx:245 href={linkTelefone(numero)}
+app\telefones-uteis\page.tsx:257 href={linkWhatsApp(contato.whatsapp)}
+app\acessos-principais.tsx:280 href="/auth/login"
+app\home-client.tsx:34 <Link href="/protected"><Button>Acessar Painel</Button></Link>
+app\home-client.tsx:36 <Link href="/auth/login"><Button>Fazer Login</Button></Link>
+app\home-client.tsx:49 <Link href="/auth/sign-up"><Button size="lg" className="px-8 bg-blue-600">Criar minha conta</Button></Link>
+app\page.tsx:22 <Link href={data?.user ? "/protected" : "/auth/login"}>
+app\page.tsx:81 <Link href="/auth/sign-up">
+app\page.tsx:117 href="/telefones-uteis"
+app\ultimo-aviso.tsx:48 <Link href="/avisos" className="inline-flex items-center text-sm text-blue-400 hover:text-blue-300 hover:underline mt-4">
+app\user-status.tsx:11 <Link href="/protected">
+app\user-status.tsx:18 <Link href="/auth/login">
+components\tutorial\connect-supabase-steps.tsx:10 href="https://app.supabase.com/project/_/settings/api"
+components\tutorial\connect-supabase-steps.tsx:33 href="https://app.supabase.com/project/_/settings/api"
+components\tutorial\fetch-data-steps.tsx:59 href="https://supabase.com/dashboard/project/_/editor"
+components\tutorial\fetch-data-steps.tsx:70 href="https://supabase.com/dashboard/project/_/sql/new"
+components\tutorial\fetch-data-steps.tsx:88 href="https://supabase.com/dashboard/project/_/editor"
+components\tutorial\fetch-data-steps.tsx:97 href="https://supabase.com/dashboard/project/_/sql/new"
+components\tutorial\fetch-data-steps.tsx:114 href="https://supabase.com/docs/guides/auth/row-level-security"
+components\tutorial\fetch-data-steps.tsx:143 href="https://supabase.com/ui"
+components\tutorial\sign-up-user-steps.tsx:27 href={
+components\tutorial\sign-up-user-steps.tsx:59 href="https://vercel.com/docs/accounts/create-a-team#find-your-team-id"
+components\tutorial\sign-up-user-steps.tsx:68 href="https://supabase.com/docs/guides/auth/redirect-urls#vercel-preview-urls"
+components\tutorial\sign-up-user-steps.tsx:80 href="auth/sign-up"
+components\auth-button.tsx:22 <Link href="/auth/login">Sign in</Link>
+components\auth-button.tsx:25 <Link href="/auth/sign-up">Sign up</Link>
+components\deploy-button.tsx:8 href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png"
+components\forgot-password-form.tsx:94 href="/auth/login"
+components\forgot-password-form.tsx:148 href="/auth/login"
+components\Header.tsx:226 router.push(destino);
+components\Header.tsx:235 <Link href={backUrl}>
+components\Header.tsx:396 <Link href="/ajuda">
+components\Header.tsx:410 <Link href="/ajuda/sindico">
+components\hero.tsx:9 href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
+components\hero.tsx:16 <a href="https://nextjs.org/" target="_blank" rel="noreferrer">
+components\hero.tsx:24 href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
+components\hero.tsx:33 href="https://nextjs.org/"
+components\login-form.tsx:58 router.push("/portaria/painel");
+components\login-form.tsx:60 router.push("/chamados");
+components\login-form.tsx:62 router.push("/protected");
+components\login-form.tsx:107 href="/auth/forgot-password"
+components\login-form.tsx:139 href="/auth/sign-up"
+components\logout-button.tsx:13 router.push("/auth/login");
+components\sign-up-form.tsx:51 router.push("/auth/sign-up-success");
+components\sign-up-form.tsx:111 <Link href="/auth/login" className="underline underline-offset-4">
+components\update-password-form.tsx:39 router.push("/protected");

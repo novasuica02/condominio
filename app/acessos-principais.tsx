@@ -25,7 +25,7 @@ const acessos = [
   {
     titulo: "Mural de Avisos",
     descricao:
-      "Um espaço para acompanhar os comunicados, avisos e informações importantes publicados pela administração. Fique por dentro das novidades e de tudo o que acontece no condomínio.",
+      "Um espaço para acompanhar os avisos e informações importantes publicados pela administração. Fique por dentro das novidades e de tudo o que acontece no condomínio.",
     icon: Megaphone,
     cor: "text-amber-400",
     fundo: "bg-amber-400/10",
@@ -120,7 +120,8 @@ const acessos = [
     icon: DoorOpen,
     cor: "text-teal-400",
     fundo: "bg-teal-500/10",
-    emDesenvolvimento: true,
+    emDesenvolvimento: false,
+    rota: "/portaria",
   },
   {
     titulo: "Câmeras Online",
@@ -277,7 +278,7 @@ export default function AcessosPrincipais() {
 
                 {!selecionado.emDesenvolvimento && (
                   <Link
-                    href="/auth/login"
+                    href={selecionado.rota ?? "/auth/login"}
                     className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-500"
                   >
                     Acessar plataforma

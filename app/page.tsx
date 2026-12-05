@@ -151,7 +151,7 @@ export default function Home() {
               Últimas novidades
             </h2>
             <p className="text-sm text-slate-400 mt-1">
-              Confira os comunicados mais recentes da administração.
+              Confira os avisos mais recentes da administração.
             </p>
           </div>
 

@@ -36,6 +36,11 @@ async function PainelContent() {
     profile?.role === "sindico" || profile?.role === "subsindico";
 
   const isPrestador = profile?.role === "prestador";
+  const isPorteiro = profile?.role === "porteiro";
+
+  if (isPorteiro) {
+    redirect("/portaria/painel");
+  }
 
   if (isPrestador) {
     redirect("/chamados");
@@ -61,7 +66,6 @@ async function PainelContent() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
-
           {/* Mural de Avisos */}
           <Link href="/avisos" className="group">
             <div className="bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-blue-500 hover:shadow-md transition-all h-full flex flex-col items-center text-center justify-center">
@@ -72,7 +76,7 @@ async function PainelContent() {
                 Mural de Avisos
               </h2>
               <p className="text-[10px] sm:text-xs text-slate-400 hidden sm:block">
-                Notícias e comunicados
+                Avisos e atualizações
               </p>
             </div>
           </Link>
