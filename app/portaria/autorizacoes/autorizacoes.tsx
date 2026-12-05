@@ -12,7 +12,6 @@ import {
   Ban,
   CalendarDays,
   UserRound,
-  FileText,
   Clock,
 } from "lucide-react";
 
@@ -30,6 +29,8 @@ type Morador = {
   unidade_id: number | null;
 };
 
+type CategoriaAcesso = "visitante" | "prestador" | "entregador";
+
 type Autorizacao = {
   id: number;
   condominio_id: number;
@@ -38,6 +39,7 @@ type Autorizacao = {
   nome_visitante: string;
   documento_visitante: string;
   finalidade: string | null;
+  categoria_acesso: CategoriaAcesso;
   data_inicio: string;
   data_fim: string | null;
   tipo_acesso: "unico" | "periodo";
@@ -94,6 +96,16 @@ function nomeStatus(status: string) {
   return nomes[status] ?? status;
 }
 
+function nomeCategoria(categoria: string | null | undefined) {
+  const nomes: Record<string, string> = {
+    visitante: "Visitante",
+    prestador: "Prestador",
+    entregador: "Entregador",
+  };
+
+  return nomes[categoria ?? "visitante"] ?? "Visitante";
+}
+
 function corStatus(status: string) {
   if (status === "autorizado") {
     return "border-emerald-800 bg-emerald-950/50 text-emerald-300";
@@ -108,6 +120,16 @@ function corStatus(status: string) {
   }
 
   return "border-amber-800 bg-amber-950/40 text-amber-300";
+}
+
+function corCategoria(categoria: string | null | undefined) {
+  const cores: Record<string, string> = {
+    visitante: "border-blue-800 bg-blue-950/40 text-blue-300",
+    prestador: "border-amber-800 bg-amber-950/40 text-amber-300",
+    entregador: "border-purple-800 bg-purple-950/40 text-purple-300",
+  };
+
+  return cores[categoria ?? "visitante"] ?? cores.visitante;
 }
 
 export default function Autorizacoes({
@@ -130,15 +152,15 @@ export default function Autorizacoes({
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [moradorSelecionado, setMoradorSelecionado] = useState("");
 
-  const [categoria, setCategoria] = useState("Visitante");
+  const [categoria, setCategoria] =
+    useState<CategoriaAcesso>("visitante");
+
   const [nomeVisitante, setNomeVisitante] = useState("");
   const [documento, setDocumento] = useState("");
   const [finalidade, setFinalidade] = useState("");
   const [tipoAcesso, setTipoAcesso] = useState("periodo");
   const [permanente, setPermanente] = useState(false);
 
-  // As datas começam vazias para evitar o uso de new Date()
-  // durante a pré-renderização do Next.js.
   const [dataInicio, setDataInicio] = useState("");
   const [dataFim, setDataFim] = useState("");
 
@@ -191,7 +213,6 @@ export default function Autorizacoes({
     setMoradores((data ?? []) as Morador[]);
   }, [administrador, condominioId]);
 
-  // Inicializa as datas somente no navegador, depois da montagem.
   useEffect(() => {
     const agora = new Date();
 
@@ -218,7 +239,7 @@ export default function Autorizacoes({
   function limparFormulario() {
     const agora = new Date();
 
-    setCategoria("Visitante");
+    setCategoria("visitante");
     setNomeVisitante("");
     setDocumento("");
     setFinalidade("");
@@ -246,12 +267,12 @@ export default function Autorizacoes({
     setMensagem("");
 
     if (!nomeVisitante.trim()) {
-      setErro("Informe o nome do visitante.");
+      setErro("Informe o nome da pessoa que terá acesso.");
       return;
     }
 
     if (!documento.trim()) {
-      setErro("O documento do visitante é obrigatório.");
+      setErro("O documento de identificação é obrigatório.");
       return;
     }
 
@@ -298,13 +319,6 @@ export default function Autorizacoes({
       }
     }
 
-    const finalidadeCompleta = [
-      categoria,
-      finalidade.trim(),
-    ]
-      .filter(Boolean)
-      .join(" - ");
-
     const payload = {
       condominio_id: condominioId,
       unidade_id: unidadeAtual,
@@ -313,7 +327,8 @@ export default function Autorizacoes({
         : usuarioId,
       nome_visitante: nomeVisitante.trim(),
       documento_visitante: documento.trim(),
-      finalidade: finalidadeCompleta || categoria,
+      categoria_acesso: categoria,
+      finalidade: finalidade.trim() || null,
       data_inicio: inicio.toISOString(),
       data_fim: fim ? fim.toISOString() : null,
       tipo_acesso: tipoAcesso,
@@ -503,18 +518,19 @@ export default function Autorizacoes({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm text-slate-300 mb-1">
-                Tipo de pessoa
+                Categoria de acesso
               </label>
 
               <select
                 value={categoria}
-                onChange={(e) => setCategoria(e.target.value)}
+                onChange={(e) =>
+                  setCategoria(e.target.value as CategoriaAcesso)
+                }
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white"
               >
-                <option value="Visitante">Visitante</option>
-                <option value="Prestador eventual">
-                  Prestador eventual
-                </option>
+                <option value="visitante">Visitante</option>
+                <option value="prestador">Prestador</option>
+                <option value="entregador">Entregador</option>
               </select>
             </div>
 
@@ -528,7 +544,7 @@ export default function Autorizacoes({
                 onChange={(e) => setNomeVisitante(e.target.value)}
                 required
                 maxLength={150}
-                placeholder="Nome do visitante"
+                placeholder="Nome da pessoa"
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
               />
             </div>
@@ -555,14 +571,14 @@ export default function Autorizacoes({
 
           <div>
             <label className="block text-sm text-slate-300 mb-1">
-              Finalidade da visita
+              Finalidade da entrada
             </label>
 
             <input
               value={finalidade}
               onChange={(e) => setFinalidade(e.target.value)}
               maxLength={200}
-              placeholder="Ex.: visita, manutenção, entrega..."
+              placeholder="Ex.: entrega de encomenda, manutenção, visita..."
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500"
             />
           </div>
@@ -652,7 +668,7 @@ export default function Autorizacoes({
                       : dataFim
                   }
                   onChange={(e) => setDataFim(e.target.value)}
-                  disabled={permanente || !dataFim}
+                  disabled={permanente}
                   required
                   className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white disabled:opacity-50"
                 />
@@ -807,12 +823,15 @@ export default function Autorizacoes({
             const podeGerarQr =
               autorizacao.status === "autorizado";
 
+            const categoriaAtual =
+              autorizacao.categoria_acesso ?? "visitante";
+
             return (
               <article
                 key={autorizacao.id}
                 className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 sm:p-4 space-y-3"
               >
-                {/* Linha 1: identificação do visitante */}
+                {/* Linha 1: identificação da pessoa */}
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-x-3">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-xs text-slate-500">
@@ -834,13 +853,23 @@ export default function Autorizacoes({
                     </span>
                   </div>
 
-                  <span
-                    className={`self-start sm:self-center sm:ml-auto rounded-full border px-2.5 py-1 text-xs ${corStatus(
-                      autorizacao.status
-                    )}`}
-                  >
-                    {nomeStatus(autorizacao.status)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-xs ${corCategoria(
+                        categoriaAtual
+                      )}`}
+                    >
+                      {nomeCategoria(categoriaAtual)}
+                    </span>
+
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-xs ${corStatus(
+                        autorizacao.status
+                      )}`}
+                    >
+                      {nomeStatus(autorizacao.status)}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Linha 2: dados do acesso */}
