@@ -1,120 +1,229 @@
-import { Suspense } from "react";
-import { redirect } from "next/navigation";
+
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import Link from "next/link";
 import Header from "@/components/Header";
-import EquipePortaria from "./equipe";
+import {
+  ShieldCheck,
+  ClipboardList,
+  Settings,
+  ArrowRight,
+  Building2,
+  LockKeyhole,
+  UserRoundPlus,
+} from "lucide-react";
 
-export default function GestaoPortariaPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-950 text-white p-3 sm:p-4 md:p-6">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-slate-400 text-center py-12">
-              Carregando gestão da equipe...
-            </div>
-          </div>
-        </main>
-      }
-    >
-      <GestaoPortariaConteudo />
-    </Suspense>
-  );
-}
+export const instant = false;
 
-async function GestaoPortariaConteudo() {
+export default async function PortariaPage() {
   const supabase = await createClient();
 
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/login");
+  if (authError || !user) {
+    redirect("/auth/login");
+  }
 
-  const { data: perfil } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("id, nome, role, condominio_id")
+    .select("nome, role")
     .eq("id", user.id)
     .single();
 
-  if (
-    !perfil ||
-    !["sindico", "subsindico"].includes(perfil.role) ||
-    !perfil.condominio_id
-  ) {
-    redirect("/portaria");
+  if (profileError || !profile) {
+    redirect("/");
   }
 
-  const { data: equipe, error } = await supabase
-    .from("portaria_equipe")
-    .select("id, profile_id, funcao, ativo, created_at")
-    .eq("condominio_id", perfil.condominio_id)
-    .order("created_at", { ascending: false });
+  const { data: condominioId, error: condominioError } =
+    await supabase.rpc("current_condominio_id");
 
-  if (error) {
-    console.error("Erro ao carregar equipe da portaria:", error);
+  if (condominioError || !condominioId) {
+    return (
+      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-slate-900 border border-red-900/50 rounded-xl p-6 text-center">
+          <LockKeyhole className="w-12 h-12 text-red-400 mx-auto mb-4" />
+          <h1 className="text-xl font-bold text-white mb-2">
+            Condomínio não identificado
+          </h1>
+          <p className="text-slate-400 text-sm">
+            Não foi possível identificar o condomínio vinculado à sua sessão.
+            Verifique seu cadastro ou entre em contato com a administração.
+          </p>
+        </div>
+      </main>
+    );
   }
 
-  const profileIds = (equipe ?? []).map((item) => item.profile_id);
+  const { data: isAdmin, error: adminError } = await supabase.rpc(
+    "is_admin_in_condominio",
+    {
+      p_condominio_id: condominioId,
+    }
+  );
 
-  let perfis: {
-    id: string;
-    nome: string | null;
-    email: string | null;
-    telefone: string | null;
-  }[] = [];
+  const { data: isFuncionario, error: funcionarioError } =
+    await supabase.rpc("is_portaria_funcionario", {
+      p_condominio_id: condominioId,
+    });
 
-  if (profileIds.length > 0) {
-    const { data } = await supabase
-      .from("profiles")
-      .select("id, nome, email, telefone")
-      .in("id", profileIds);
+  const administrador = !adminError && isAdmin === true;
+  const funcionario = !funcionarioError && isFuncionario === true;
+  const morador = profile.role === "morador";
 
-    perfis = data ?? [];
+  if (!administrador && !funcionario && !morador) {
+    redirect("/");
   }
 
-  const mapaPerfis = new Map(perfis.map((item) => [item.id, item]));
+  const primeiroNome = profile.nome?.split(" ")[0] || "Usuário";
 
-  const funcionarios = (equipe ?? []).map((item) => ({
-    id: item.id,
-    profile_id: item.profile_id,
-    funcao: item.funcao,
-    ativo: item.ativo,
-    created_at: item.created_at,
-    nome: mapaPerfis.get(item.profile_id)?.nome ?? "Nome não encontrado",
-    email: mapaPerfis.get(item.profile_id)?.email ?? "",
-    telefone: mapaPerfis.get(item.profile_id)?.telefone ?? "",
-  }));
+  const perfilTexto = administrador
+    ? "Síndico / Subsíndico"
+    : funcionario
+      ? "Equipe da Portaria"
+      : "Morador";
 
   return (
     <main className="min-h-screen bg-slate-950 text-white px-3 py-3 sm:px-4 md:px-6 md:py-5">
       <div className="max-w-4xl mx-auto space-y-4">
-        {/* O cabeçalho global deve ser sempre o primeiro elemento da página. */}
+
         <Header
           showBackButton={true}
-          backUrl="/portaria"
-          backText="Voltar"
+          backUrl="/protected"
+          backText="Menu"
         />
 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-2 text-blue-400">
+            <ShieldCheck className="w-4 h-4" />
+            <span className="text-xs font-semibold tracking-wide">
+              INDOOR · GESTÃO CONDOMINIAL
+            </span>
+          </div>
+
           <h1 className="text-lg sm:text-xl font-bold text-white">
-            Gestão da equipe
+            Portaria
           </h1>
+
           <p className="text-xs sm:text-sm text-slate-400">
-            Cadastre e gerencie os funcionários responsáveis pela portaria.
+            Controle de acessos e movimentações do condomínio.
           </p>
         </div>
 
-        {error && (
-          <div className="bg-red-950/40 border border-red-800 text-red-300 rounded-xl p-3 text-sm">
-            Não foi possível carregar a equipe. Verifique as permissões do banco de dados.
+        <section className="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 flex items-center gap-3">
+          <div className="bg-blue-500/10 rounded-lg p-2.5">
+            <Building2 className="w-6 h-6 text-blue-400" />
           </div>
-        )}
 
-        <EquipePortaria
-          funcionariosIniciais={funcionarios}
-          condominioId={perfil.condominio_id}
-        />
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-white">
+              Ambiente da Portaria
+            </h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Olá, {primeiroNome}. Seu perfil: {perfilTexto}.
+            </p>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-sm font-bold text-white mb-3">
+            Áreas disponíveis
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+            {(morador || administrador) && (
+              <Link
+                href="/portaria/autorizacoes"
+                className="group bg-slate-900 border border-slate-800 hover:border-emerald-500/70 rounded-xl p-4 transition-all"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="bg-emerald-500/10 rounded-lg p-2.5">
+                    <UserRoundPlus className="w-6 h-6 text-emerald-400" />
+                  </div>
+
+                  <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+                </div>
+
+                <h3 className="text-sm font-bold text-white mb-1.5">
+                  Liberações de Acesso
+                </h3>
+
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Cadastrar visitantes e prestadores, gerar autorizações,
+                  consultar QR Codes e acompanhar os acessos autorizados.
+                </p>
+
+                <p className="text-emerald-400 text-xs font-semibold mt-4">
+                  Acessar liberações →
+                </p>
+              </Link>
+            )}
+
+            {funcionario && (
+              <Link
+                href="/portaria/painel"
+                className="group bg-slate-900 border border-slate-800 hover:border-blue-500/70 rounded-xl p-4 transition-all"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="bg-blue-500/10 rounded-lg p-2.5">
+                    <ClipboardList className="w-6 h-6 text-blue-400" />
+                  </div>
+
+                  <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
+                </div>
+
+                <h3 className="text-sm font-bold text-white mb-1.5">
+                  Painel operacional
+                </h3>
+
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Validar QR Codes, registrar visitantes, controlar entradas
+                  e saídas e acompanhar solicitações de autorização.
+                </p>
+
+                <p className="text-blue-400 text-xs font-semibold mt-4">
+                  Acessar painel →
+                </p>
+              </Link>
+            )}
+
+            {administrador && (
+              <Link
+                href="/portaria/gestao"
+                className="group bg-slate-900 border border-slate-800 hover:border-amber-500/70 rounded-xl p-4 transition-all"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="bg-amber-500/10 rounded-lg p-2.5">
+                    <Settings className="w-6 h-6 text-amber-400" />
+                  </div>
+
+                  <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all" />
+                </div>
+
+                <h3 className="text-sm font-bold text-white mb-1.5">
+                  Administração da portaria
+                </h3>
+
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Gerenciar funcionários, acompanhar movimentações e
+                  supervisionar as operações da portaria.
+                </p>
+
+                <p className="text-amber-400 text-xs font-semibold mt-4">
+                  Acessar administração →
+                </p>
+              </Link>
+            )}
+
+          </div>
+        </section>
+
+        <footer className="text-center text-[11px] text-slate-500 pt-4 border-t border-slate-800">
+          INDOOR · Sistema de Gestão Condominial
+        </footer>
       </div>
     </main>
   );

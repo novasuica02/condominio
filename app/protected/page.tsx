@@ -15,6 +15,7 @@ import {
   Store,
   CalendarDays,
   CalendarPlus,
+  DoorOpen,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -34,6 +35,9 @@ async function PainelContent() {
 
   const isSindico =
     profile?.role === "sindico" || profile?.role === "subsindico";
+
+  const isMorador = profile?.role === "morador";
+  const podeAcessarPortaria = isSindico || isMorador;
 
   const isPrestador = profile?.role === "prestador";
   const isPorteiro = profile?.role === "porteiro";
@@ -155,6 +159,26 @@ async function PainelContent() {
               </p>
             </div>
           </Link>
+
+{/* Portaria */}
+{podeAcessarPortaria && (
+  <Link
+    href={isMorador ? "/portaria/autorizacoes" : "/portaria"}
+    className="group"
+  >
+              <div className="bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-cyan-500 hover:shadow-md transition-all h-full flex flex-col items-center text-center justify-center">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-cyan-900/50 text-cyan-400 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  <DoorOpen className="w-6 h-6 sm:w-7 sm:h-7" />
+                </div>
+                <h2 className="text-sm sm:text-base font-bold mb-1 text-white leading-tight">
+                  Portaria
+                </h2>
+                <p className="text-[10px] sm:text-xs text-slate-400 hidden sm:block">
+                  Controle de visitantes e acessos
+                </p>
+              </div>
+            </Link>
+          )}
 
           {/* Meu Perfil */}
           <Link href="/perfil" className="group">
