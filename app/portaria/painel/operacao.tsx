@@ -77,7 +77,7 @@ export default function OperacaoPortaria({
   const detectorRef = useRef<any>(null);
 
   async function validarQRCode(
-    tipoMovimento: "entrada" | "saida",
+    tipoMovimento: "entrada" | "saida" | "automatico",
     codigo?: string
   ) {
     const codigoFinal = (codigo || token).trim();
