@@ -223,7 +223,7 @@ export default function OperacaoPortaria({
                 setToken(valor);
                 pararCamera();
 
-                validarQRCodeRef.current("entrada", valor);
+                validarQRCodeRef.current("automatico", valor);
                 return;
               }
             }
