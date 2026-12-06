@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -7,7 +8,7 @@ import {
   Lock, Megaphone, Wrench, UserCircle, FileText, Users,
   ChevronDown, ChevronUp, BookOpen, ShieldAlert, ChevronRight,
   Mail, MessageCircle, ClipboardList, CalendarClock, CheckCircle2,
-  Paperclip, History, MapPin, Info, AlertTriangle,
+  Paperclip, History, MapPin, Info,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -29,16 +30,20 @@ export default function AjudaPage() {
           .eq("id", user.id)
           .single();
 
-        setIsAdmin(data?.role === "sindico" || data?.role === "subsindico");
+        setIsAdmin(
+          data?.role === "sindico" || data?.role === "subsindico"
+        );
         setIsPrestador(data?.role === "prestador");
       }
+
       setPerfilCarregado(true);
     }
 
     checarPerfil();
   }, []);
 
-  const toggleItem = (id: string) => setAberto(aberto === id ? null : id);
+  const toggleItem = (id: string) =>
+    setAberto(aberto === id ? null : id);
 
   const secoesMorador = [
     {
@@ -89,7 +94,11 @@ export default function AjudaPage() {
             <li>Anexe fotos ou documentos úteis. Confira se as imagens mostram o problema e se o arquivo selecionado é o correto.</li>
             <li>Revise as informações e envie o chamado. Depois, volte à lista para acompanhar o registro.</li>
           </ol>
-          <p className="text-amber-200">Quanto mais clara for a descrição e a localização, menor a chance de o prestador precisar solicitar informações básicas antes de iniciar o atendimento.</p>
+          <p className="text-amber-200">
+            Quanto mais clara for a descrição e a localização, menor a chance
+            de o prestador precisar solicitar informações básicas antes de
+            iniciar o atendimento.
+          </p>
         </div>
       ),
     },
@@ -149,7 +158,11 @@ export default function AjudaPage() {
             <li>Se estiver resolvido, utilize a opção de confirmar a resolução, quando disponível. O status passa a Resolvido.</li>
             <li>Se não estiver resolvido, escolha a opção de devolver para atendimento e descreva o motivo de forma objetiva. O chamado retorna para Em Andamento.</li>
           </ol>
-          <p className="text-amber-200">Não confirme a resolução apenas porque houve uma visita. Confirme quando o problema estiver efetivamente solucionado. Se ainda houver falha, detalhe o que continua acontecendo.</p>
+          <p className="text-amber-200">
+            Não confirme a resolução apenas porque houve uma visita. Confirme
+            quando o problema estiver efetivamente solucionado. Se ainda
+            houver falha, detalhe o que continua acontecendo.
+          </p>
         </div>
       ),
     },
@@ -282,7 +295,12 @@ export default function AjudaPage() {
             <li>Acompanhe o status da reserva na própria área. Conforme as regras da área e os limites configurados, a reserva poderá ser aprovada automaticamente ou ficar aguardando aprovação.</li>
             <li>Se precisar desistir, abra a sua reserva e utilize a opção de cancelamento, quando disponível. O cancelamento pelo morador respeita o prazo definido para aquela área.</li>
           </ol>
-          <p className="text-amber-200">Aguarde a confirmação no aplicativo antes de considerar a reserva aprovada. Em caso de dúvida sobre taxa, prazo ou situação da solicitação, consulte as informações da área ou fale com a administração.</p>
+          <p className="text-amber-200">
+            Aguarde a confirmação no aplicativo antes de considerar a reserva
+            aprovada. Em caso de dúvida sobre taxa, prazo ou situação da
+            solicitação, consulte as informações da área ou fale com a
+            administração.
+          </p>
         </div>
       ),
     },
@@ -313,6 +331,62 @@ export default function AjudaPage() {
           <li>Quando houver atalhos de ligação ou WhatsApp, confira o contato antes de iniciar a comunicação.</li>
           <li>Utilize os contatos com responsabilidade e, se encontrar algum dado desatualizado, avise a administração.</li>
         </ul>
+      ),
+    },
+    {
+      id: "portaria",
+      titulo: "18. Portaria: autorizar visitantes, prestadores e entregadores",
+      icone: <Lock className="w-5 h-5 text-purple-400" />,
+      cor: "bg-purple-900/50",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>
+            A área Portaria permite que o morador cadastre previamente pessoas
+            que precisam entrar no condomínio. A autorização fica disponível
+            para consulta e validação pela equipe da portaria.
+          </p>
+
+          <p><strong>Como cadastrar uma autorização:</strong></p>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Acesse Portaria no menu principal do aplicativo.</li>
+            <li>Entre em Liberação de acesso.</li>
+            <li>Confira a unidade vinculada à autorização.</li>
+            <li>Selecione a categoria: Visitante, Prestador ou Entregador.</li>
+            <li>Informe o nome completo da pessoa e o documento solicitado pelo formulário.</li>
+            <li>Preencha a finalidade da entrada, quando necessário. Exemplo: visita, entrega ou serviço na unidade.</li>
+            <li>Escolha o tipo de autorização: acesso único ou por período.</li>
+            <li>Informe as datas e horários de validade, conforme o tipo escolhido.</li>
+            <li>Confira os dados e cadastre a autorização.</li>
+          </ol>
+
+          <p><strong>Tipos de autorização:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><strong>Acesso único:</strong> autorização destinada a uma entrada específica, conforme as regras de validação da portaria.</li>
+            <li><strong>Por período:</strong> permite definir uma data e horário inicial e final. A autorização fica válida somente dentro do intervalo informado.</li>
+          </ul>
+
+          <p><strong>QR Code e entrada no condomínio:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Depois de cadastrar a autorização, utilize a opção de gerar QR Code, quando disponível.</li>
+            <li>O QR Code poderá ser apresentado à equipe da portaria para consulta e validação da autorização.</li>
+            <li>O QR Code não substitui a conferência das informações pela equipe da portaria.</li>
+            <li>Uma autorização vencida ou cancelada não deve ser considerada válida.</li>
+          </ul>
+
+          <p><strong>Consultar e cancelar autorizações:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Consulte a lista de autorizações cadastradas para acompanhar os dados e a situação de cada registro.</li>
+            <li>Confira a categoria, o nome da pessoa, o período de validade e o status da autorização.</li>
+            <li>Se a visita ou entrega não acontecer, utilize a opção de cancelamento, quando disponível.</li>
+            <li>Confira se o registro aparece como cancelado após realizar a operação.</li>
+          </ul>
+
+          <p className="text-amber-200">
+            Cadastre as autorizações com antecedência e confira cuidadosamente
+            o nome, o documento e o período de validade. Não compartilhe o QR
+            Code com pessoas diferentes daquelas autorizadas.
+          </p>
+        </div>
       ),
     },
   ];
@@ -377,7 +451,11 @@ export default function AjudaPage() {
             <li><strong>Se o chamado for devolvido:</strong> ele retorna para Em Andamento. Leia o motivo informado, esclareça dúvidas com a administração/morador e realize a continuidade necessária.</li>
             <li><strong>Resolvido:</strong> é a confirmação final feita pelo morador ou pela administração. O prestador não encerra sozinho o chamado.</li>
           </ul>
-          <p className="text-amber-200">Registrar que o serviço foi executado não equivale a confirmar que o problema foi resolvido. Seja preciso no relato para facilitar a validação.</p>
+          <p className="text-amber-200">
+            Registrar que o serviço foi executado não equivale a confirmar
+            que o problema foi resolvido. Seja preciso no relato para
+            facilitar a validação.
+          </p>
         </div>
       ),
     },
@@ -446,19 +524,30 @@ export default function AjudaPage() {
   const renderSecoes = (secoes: typeof secoesMorador) => (
     <div className="flex flex-col gap-3">
       {secoes.map((secao) => (
-        <div key={secao.id} className="bg-slate-800 border border-slate-700 rounded-xl shadow-sm overflow-hidden transition-all">
+        <div
+          key={secao.id}
+          className="bg-slate-800 border border-slate-700 rounded-xl shadow-sm overflow-hidden transition-all"
+        >
           <button
             onClick={() => toggleItem(secao.id)}
             className="w-full flex items-center justify-between p-5 text-left hover:bg-slate-700/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${secao.cor}`}>{secao.icone}</div>
-              <span className="font-semibold text-white">{secao.titulo}</span>
+              <div className={`p-2 rounded-lg ${secao.cor}`}>
+                {secao.icone}
+              </div>
+              <span className="font-semibold text-white">
+                {secao.titulo}
+              </span>
             </div>
-            {aberto === secao.id
-              ? <ChevronUp className="w-5 h-5 text-slate-400" />
-              : <ChevronDown className="w-5 h-5 text-slate-400" />}
+
+            {aberto === secao.id ? (
+              <ChevronUp className="w-5 h-5 text-slate-400 shrink-0" />
+            ) : (
+              <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />
+            )}
           </button>
+
           {aberto === secao.id && (
             <div className="px-5 pb-5 pt-0 border-t border-slate-700">
               <div className="pt-3">{secao.conteudo}</div>
@@ -473,14 +562,15 @@ export default function AjudaPage() {
     <div className="flex-1 w-full flex flex-col items-center p-4 md:p-12 bg-slate-900 min-h-screen">
       <div className="w-full max-w-3xl flex flex-col gap-6">
         <Header />
+
         <div className="flex items-center gap-3 bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-sm">
           <div>
             <h1 className="text-2xl font-bold text-white flex items-center gap-2">
               <BookOpen className="w-7 h-7 text-blue-500" />
-              Guia de Ajuda
+              Guia de Ajuda — INDOOR
             </h1>
             <p className="text-sm text-slate-400 mt-1">
-              Orientações para moradores e prestadores utilizarem o aplicativo Nova Suíça 02.
+              Orientações para utilizar os recursos do aplicativo INDOOR.
             </p>
           </div>
         </div>
@@ -493,8 +583,12 @@ export default function AjudaPage() {
                   <ShieldAlert className="w-8 h-8" />
                 </div>
                 <div>
-                  <h2 className="text-white font-bold text-xl">Manual do Síndico e Subsíndico</h2>
-                  <p className="text-red-100 text-sm mt-1">Gestão de chamados, cadastros, responsáveis, prazos e configurações.</p>
+                  <h2 className="text-white font-bold text-xl">
+                    Manual do Síndico e Subsíndico
+                  </h2>
+                  <p className="text-red-100 text-sm mt-1">
+                    Gestão de chamados, cadastros, responsáveis, prazos e configurações.
+                  </p>
                 </div>
               </div>
               <ChevronRight className="w-6 h-6 text-white/50 group-hover:text-white group-hover:translate-x-1 transition-all" />
@@ -504,25 +598,38 @@ export default function AjudaPage() {
 
         <div className="bg-blue-900/20 border border-blue-700/50 p-4 rounded-xl text-blue-200 text-sm">
           {isPrestador
-            ? "Você está consultando o guia geral. Para orientações de execução e registro de serviços, abra a seção específica para prestadores."
+            ? "Você está consultando o guia geral. Para orientações de execução e registro de serviços, consulte a seção específica para prestadores."
             : "Selecione os tópicos para consultar os procedimentos. As opções disponíveis no aplicativo dependem do seu perfil de acesso."}
         </div>
 
         <div className="bg-slate-800/70 border border-slate-700 rounded-xl p-4">
-          <h2 className="text-white font-bold text-lg mb-2">Parte A — Manual do Morador</h2>
-          <p className="text-slate-400 text-sm">Abertura de solicitações, acompanhamento, comunicação e validação dos serviços.</p>
+          <h2 className="text-white font-bold text-lg mb-2">
+            Parte A — Manual do Morador
+          </h2>
+          <p className="text-slate-400 text-sm">
+            Abertura de solicitações, acompanhamento, comunicação,
+            reservas e utilização da Portaria.
+          </p>
         </div>
+
         {renderSecoes(secoesMorador)}
 
         <div className="bg-slate-800/70 border border-slate-700 rounded-xl p-4 mt-3">
-          <h2 className="text-white font-bold text-lg mb-2">Parte B — Manual do Prestador</h2>
-          <p className="text-slate-400 text-sm">Consulta dos chamados atribuídos, execução, registro do atendimento e comunicação de prazos.</p>
+          <h2 className="text-white font-bold text-lg mb-2">
+            Parte B — Manual do Prestador
+          </h2>
+          <p className="text-slate-400 text-sm">
+            Consulta dos chamados atribuídos, execução, registro do
+            atendimento e comunicação de prazos.
+          </p>
         </div>
+
         {renderSecoes(secoesPrestador)}
 
         {perfilCarregado && !isAdmin && !isPrestador && (
           <p className="text-xs text-slate-500 text-center">
-            Este guia apresenta também orientações de prestadores para facilitar a compreensão do fluxo de atendimento.
+            Este guia apresenta também orientações de prestadores para
+            facilitar a compreensão do fluxo de atendimento.
           </p>
         )}
       </div>

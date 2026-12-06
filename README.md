@@ -1,6 +1,8 @@
-# Nova Suíça II
+# App INDOOR
 
-Aplicação web de gestão e comunicação do Condomínio Nova Suíça II. O sistema reúne funcionalidades para moradores, síndico, subsíndico e prestadores de serviços, com acesso controlado por perfil e dados vinculados ao condomínio.
+Aplicação web de gestão e comunicação condominial. O **App INDOOR** reúne ferramentas para moradores, síndico, subsíndico, prestadores de serviços e equipe de portaria, com acesso controlado por perfil e dados vinculados ao condomínio.
+
+O projeto é utilizado no Condomínio Nova Suíça II e foi desenvolvido para centralizar a comunicação, os serviços, a administração e o controle de acesso em uma única plataforma, com experiência prioritariamente mobile.
 
 > **Atenção:** este repositório contém o código da aplicação. As credenciais, configurações do Supabase e demais serviços devem ser fornecidas por variáveis de ambiente. Nunca publique arquivos `.env.local` ou chaves reais.
 
@@ -10,7 +12,7 @@ Aplicação web de gestão e comunicação do Condomínio Nova Suíça II. O sis
 
 Perfil administrativo responsável pela gestão do condomínio. Entre as funcionalidades disponíveis estão:
 
-- Gestão de chamados, acompanhamento, atribuição e validação conforme as permissões do sistema.
+- Gestão de chamados, acompanhamento, atribuição, movimentações e validação.
 - Administração de moradores, unidades e prestadores.
 - Gestão de avisos e informações do condomínio.
 - Configuração de áreas comuns, modalidades, períodos e regras de reserva.
@@ -18,7 +20,12 @@ Perfil administrativo responsável pela gestão do condomínio. Entre as funcion
 - Gestão de agenda e eventos.
 - Administração de telefones úteis.
 - Gestão de informações de pets e veículos vinculados às unidades.
-- Gestão de profissionais indicados e demais cadastros administrativos disponíveis no sistema.
+- Gestão de profissionais indicados aos moradores.
+- Administração de classificados.
+- Gestão de documentos do condomínio.
+- Configuração de notificações.
+- Administração de categorias, tipos de serviço, subserviços e responsáveis.
+- Acesso aos recursos administrativos da portaria, conforme as permissões implementadas.
 
 ### Subsíndico
 
@@ -32,6 +39,8 @@ O morador utiliza a aplicação para consultar informações e acessar os servi�
 
 - Consultar avisos e comunicados.
 - Abrir chamados e acompanhar seu andamento.
+- Consultar o histórico de movimentações dos chamados.
+- Enviar fotos, documentos e outros anexos permitidos na abertura e nas atualizações de chamados.
 - Consultar a agenda do condomínio.
 - Consultar áreas comuns, regras e disponibilidade.
 - Solicitar reservas e acompanhar suas solicitações.
@@ -39,7 +48,9 @@ O morador utiliza a aplicação para consultar informações e acessar os servi�
 - Consultar e, conforme as permissões, atualizar dados do próprio perfil.
 - Consultar e gerenciar informações de pets e veículos vinculados à sua unidade, conforme as permissões.
 - Consultar telefones úteis.
-- Acessar classificados e demais recursos habilitados para moradores.
+- Acessar classificados e profissionais indicados.
+- Criar e administrar autorizações de acesso para visitantes, prestadores e entregadores.
+- Gerar QR Codes para as autorizações de acesso, conforme as regras estabelecidas.
 
 ### Prestador de serviços
 
@@ -47,12 +58,100 @@ O prestador acessa as funcionalidades relacionadas aos serviços que lhe foram a
 
 - Consultar chamados atribuídos.
 - Acompanhar informações e histórico do atendimento.
-- Registrar atendimento e atualizar informações operacionais permitidas.
-- Informar previsão de atendimento dentro das regras aplicáveis.
+- Registrar movimentações e atualizações do atendimento.
+- Consultar anexos disponibilizados no chamado.
+- Informar e atualizar a previsão de atendimento (SLA/VCTO), conforme as regras aplicáveis.
+- Encaminhar o chamado para análise após concluir sua etapa de atendimento.
 
-O perfil de prestador não possui permissões administrativas de síndico ou subsíndico. A alteração direta de informações restritas, como o VCTO, não faz parte de suas permissões.
+O perfil de prestador não possui permissões administrativas de síndico ou subsíndico. A alteração direta de informações restritas e a validação final do chamado seguem as permissões específicas de cada perfil.
+
+### Porteiro
+
+O perfil de porteiro é destinado à equipe responsável pelo controle operacional de entradas e saídas de visitantes no condomínio.
+
+No painel operacional da portaria, estão disponíveis:
+
+- Validação de QR Codes de autorização.
+- Registro de entrada de visitantes.
+- Registro de saída de visitantes.
+- Consulta dos visitantes que constam como presentes no condomínio.
+- Visualização de solicitações de autorização que aguardam resposta do morador.
+- Consulta das movimentações recentes de entrada e saída.
+- Atualização dos dados exibidos no painel.
+
+A validação pode ser realizada pela leitura do QR Code com a câmera do dispositivo, quando o navegador oferece suporte, ou pela digitação/colagem manual do token.
+
+**Importante:** o painel operacional da portaria apresenta as solicitações que aguardam autorização, mas não realiza a aprovação ou rejeição pelo porteiro. A decisão cabe ao morador responsável pela autorização. A criação e a administração das autorizações são realizadas nas áreas próprias do sistema.
+
+O acesso ao painel depende de usuário autenticado e de vínculo ativo com a equipe de portaria, ou de permissão administrativa correspondente.
 
 > As funcionalidades e permissões podem variar conforme a configuração do condomínio e as regras de autorização implementadas no banco de dados e nas APIs.
+
+## Módulos da aplicação
+
+### Chamados
+
+O módulo de chamados centraliza solicitações de manutenção e serviços do condomínio.
+
+Principais recursos:
+
+- Abertura de chamados por moradores.
+- Classificação por tipo de serviço e subserviço.
+- Definição de responsáveis e prestadores.
+- Acompanhamento de status e prazo de atendimento.
+- Registro de movimentações e histórico.
+- Inclusão de anexos na abertura e nas atualizações.
+- Notificações relacionadas à abertura, atualização e transferência de prestador.
+- Encaminhamento para análise e validação conforme o perfil do usuário.
+
+Os status utilizados incluem `aberto`, `em_andamento`, `em_analise` e `resolvido`.
+
+As regras de prazo e as permissões para alteração e encerramento são controladas pela aplicação e pelas funções de autorização do sistema.
+
+### Portaria e controle de acesso
+
+O módulo de portaria permite que moradores gerenciem autorizações de acesso e que a equipe de portaria registre as movimentações correspondentes.
+
+O fluxo utiliza QR Codes vinculados às autorizações. O painel operacional permite registrar entradas e saídas e consultar a situação dos visitantes e as movimentações recentes.
+
+A leitura por câmera depende de suporte do navegador e de contexto seguro (HTTPS ou localhost). A validação manual do token também está disponível.
+
+### Comunicação e notificações
+
+A aplicação oferece recursos de comunicação com os usuários do condomínio:
+
+- Envio de notificações por e-mail utilizando o Resend.
+- Mensagens de WhatsApp com texto previamente preenchido.
+- Links para abertura do WhatsApp com os destinatários e informações pertinentes.
+
+O fluxo de WhatsApp abre a conversa com a mensagem preparada para envio manual pelo usuário. Não representa, por si só, uma integração automática com a API oficial do WhatsApp Business.
+
+### Documentos, avisos e informações
+
+O sistema reúne funcionalidades para consulta e administração de informações do condomínio:
+
+- Mural de avisos e comunicados.
+- Documentos organizados por categorias.
+- Agenda e eventos.
+- Telefones úteis.
+- Classificados.
+- Profissionais indicados aos moradores.
+
+### Áreas comuns e reservas
+
+O módulo de áreas comuns permite configurar espaços, regras de utilização, períodos e horários disponíveis.
+
+Os moradores podem consultar as informações e solicitar reservas. A administração pode acompanhar e gerenciar as solicitações conforme as permissões do sistema.
+
+## Manuais de ajuda
+
+A aplicação possui páginas de orientação acessíveis aos usuários:
+
+- `/ajuda` — orientações gerais para moradores e usuários.
+- `/ajuda/sindico` — orientações para síndico e subsíndico.
+- `/ajuda/porteiro` — orientações para a equipe de portaria.
+
+Os manuais devem acompanhar a evolução das funcionalidades e das permissões da aplicação.
 
 ## Tecnologias
 
@@ -173,6 +272,8 @@ Algumas pastas e arquivos importantes:
 | `app/` | Páginas, layouts e rotas da aplicação Next.js. |
 | `app/api/` | Rotas de API do sistema. |
 | `app/ajuda/` | Manuais de ajuda para os usuários. |
+| `app/portaria/` | Páginas e funcionalidades do módulo de portaria. |
+| `app/chamados/` | Páginas e funcionalidades do módulo de chamados. |
 | `components/` | Componentes reutilizáveis da interface. |
 | `lib/supabase/` | Clientes e integrações com Supabase. |
 | `proxy.ts` | Integração de sessão nas requisições abrangidas pelo proxy. |
@@ -184,6 +285,8 @@ A autorização não depende apenas da navegação ou do proxy: páginas, APIs, 
 O Supabase é utilizado para autenticação, persistência de dados, armazenamento de arquivos e controle de acesso.
 
 Os dados são organizados para atender ao contexto do condomínio e aos perfis de usuário. Políticas de Row Level Security (RLS), funções e regras do servidor devem ser consideradas ao realizar alterações no banco.
+
+O Storage também é utilizado para armazenar arquivos anexados aos chamados. Os tipos de arquivo e limites de tamanho devem respeitar as validações implementadas na aplicação e no próprio Supabase.
 
 **Antes de executar alterações de schema ou políticas:**
 
@@ -199,6 +302,8 @@ Não execute scripts de produção sem revisar previamente seu conteúdo e impac
 
 O envio de notificações por e-mail utiliza o Resend. A chave `RESEND_API_KEY` deve ser configurada no ambiente do servidor.
 
+Os fluxos de comunicação contemplam eventos relacionados aos chamados, como abertura, atualização e transferência de prestador, conforme as regras de notificação implementadas.
+
 O projeto também referencia `CRON_SECRET` e variáveis de ambiente da Vercel para rotinas agendadas. Consulte a implementação da rota correspondente e a configuração de Cron Jobs na Vercel antes de alterar horários ou comportamentos.
 
 ## Publicação na Vercel
@@ -208,13 +313,17 @@ O projeto também referencia `CRON_SECRET` e variáveis de ambiente da Vercel pa
 3. Confira os ambientes aos quais cada variável se aplica (Development, Preview e Production).
 4. Publique a branch configurada para produção.
 
-O deploy pode ser acionado pelo fluxo Git conectado à Vercel. Antes de publicar alterações importantes, execute localmente:
+O deploy pode ser acionado pelo fluxo Git conectado à Vercel.
+
+Antes de publicar alterações importantes, execute localmente:
 
 ```bash
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+Confirme também se as variáveis de ambiente estão configuradas no ambiente de produção.
 
 ## Documentação complementar
 
@@ -226,8 +335,9 @@ docs/DOCUMENTACAO_COMPLETA_NOVA_SUICA_II.md
 
 Os manuais acessíveis dentro da aplicação ficam em:
 
-- `/ajuda` — orientações para moradores e prestadores.
+- `/ajuda` — orientações gerais para moradores e usuários.
 - `/ajuda/sindico` — orientações para síndico e subsíndico.
+- `/ajuda/porteiro` — orientações para a equipe de portaria.
 
 ## Boas práticas para manutenção
 
@@ -237,4 +347,5 @@ Os manuais acessíveis dentro da aplicação ficam em:
 - Ao alterar consultas ou operações de dados, revise as políticas RLS e as funções relacionadas.
 - Teste os fluxos com os perfis afetados pela alteração.
 - Evite mudanças visuais amplas quando a solicitação for apenas funcional.
-- Atualize este README e a documentação complementar quando a arquitetura ou as regras do sistema mudarem.
+- Atualize os manuais e a documentação técnica quando as funcionalidades ou regras do sistema mudarem.
+- Execute o build antes de publicar alterações importantes.
