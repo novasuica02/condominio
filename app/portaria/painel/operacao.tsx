@@ -333,19 +333,24 @@ export default function OperacaoPortaria({
           </div>
 
           {cameraAtiva && (
-            <div className="mb-5 bg-black rounded-xl overflow-hidden border border-slate-600">
-          <video
-             ref={videoRef}
-             autoPlay
-             muted
-             playsInline
-             webkit-playsinline="true"
-             className="block w-full h-72 min-h-64 bg-black object-contain rounded-lg"
-          />
-              <div className="p-3 text-center text-sm text-slate-300">
-                Aponte a câmera para o QR Code
-              </div>
-            </div>
+          <div
+  className={`mb-5 bg-black rounded-xl overflow-hidden border border-slate-600 ${
+    cameraAtiva ? "" : "hidden"
+  }`}
+>
+  <video
+    ref={videoRef}
+    autoPlay
+    muted
+    playsInline
+    webkit-playsinline="true"
+    className="block w-full h-72 min-h-64 bg-black object-contain rounded-lg"
+  />
+
+  <div className="p-3 text-center text-sm text-slate-300">
+    Aponte a câmera para o QR Code
+  </div>
+</div>
           )}
 
           {erroCamera && (
