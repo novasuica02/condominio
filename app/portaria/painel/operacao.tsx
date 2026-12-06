@@ -7,7 +7,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import Header from "@/components/Header";
 import {
-  ShieldCheck,
   QrCode,
   Camera,
   CameraOff,
@@ -133,6 +132,13 @@ export default function OperacaoPortaria({
     }
   }
 
+  // Mantém a versão mais recente da função disponível para o leitor.
+  const validarQRCodeRef = useRef(validarQRCode);
+
+  useEffect(() => {
+    validarQRCodeRef.current = validarQRCode;
+  });
+
   function pararCamera() {
     if (animationRef.current !== null) {
       cancelAnimationFrame(animationRef.current);
@@ -145,14 +151,120 @@ export default function OperacaoPortaria({
     }
 
     if (videoRef.current) {
+      videoRef.current.pause();
       videoRef.current.srcObject = null;
     }
 
     setCameraAtiva(false);
   }
 
+  // Inicializa o vídeo somente depois que o elemento estiver disponível.
+  useEffect(() => {
+    if (!cameraAtiva) return;
+
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    const detector = detectorRef.current;
+
+    if (!video || !stream || !detector) return;
+
+    let cancelado = false;
+
+    video.srcObject = stream;
+
+    async function iniciarLeitura() {
+      try {
+        // Aguarda o navegador reconhecer os metadados do vídeo.
+        if (video!.readyState < 1) {
+          await new Promise<void>((resolve, reject) => {
+            const timeout = window.setTimeout(() => {
+              reject(new Error("A câmera demorou para iniciar."));
+            }, 10000);
+
+            video!.addEventListener(
+              "loadedmetadata",
+              () => {
+                window.clearTimeout(timeout);
+                resolve();
+              },
+              { once: true }
+            );
+
+            video!.addEventListener(
+              "error",
+              () => {
+                window.clearTimeout(timeout);
+                reject(new Error("Não foi possível carregar a imagem da câmera."));
+              },
+              { once: true }
+            );
+          });
+        }
+
+        if (cancelado) return;
+
+        await video!.play();
+
+        if (cancelado) return;
+
+        async function procurarQRCode() {
+          if (cancelado) return;
+
+          try {
+            if (video!.readyState >= 2) {
+              const codigos = await detector.detect(video!);
+
+              if (cancelado) return;
+
+              if (codigos.length > 0 && codigos[0].rawValue) {
+                const valor = codigos[0].rawValue;
+
+                cancelado = true;
+                setToken(valor);
+                pararCamera();
+
+                validarQRCodeRef.current("entrada", valor);
+                return;
+              }
+            }
+          } catch (error) {
+            console.error("Erro durante leitura do QR Code:", error);
+          }
+
+          if (!cancelado) {
+            animationRef.current =
+              requestAnimationFrame(procurarQRCode);
+          }
+        }
+
+        procurarQRCode();
+      } catch (error: any) {
+        console.error("Erro ao iniciar vídeo:", error);
+
+        if (!cancelado) {
+          setErroCamera(
+            error.message || "Não foi possível exibir a imagem da câmera."
+          );
+          pararCamera();
+        }
+      }
+    }
+
+    iniciarLeitura();
+
+    return () => {
+      cancelado = true;
+
+      if (animationRef.current !== null) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
+    };
+  }, [cameraAtiva]);
+
   async function iniciarCamera() {
     setErroCamera("");
+    setResultado(null);
 
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
@@ -169,51 +281,30 @@ export default function OperacaoPortaria({
         );
       }
 
-      const detector = new Detector({ formats: ["qr_code"] });
-      detectorRef.current = detector;
+      detectorRef.current = new Detector({
+        formats: ["qr_code"],
+      });
 
+      // Solicita preferencialmente a câmera traseira.
       const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
         video: {
           facingMode: { ideal: "environment" },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
         },
-        audio: false,
       });
 
       streamRef.current = stream;
 
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-
+      // A renderização do vídeo será feita antes de associar o fluxo.
       setCameraAtiva(true);
-
-      const procurarQRCode = async () => {
-        if (!videoRef.current || !detectorRef.current) return;
-
-        try {
-          const codigos = await detectorRef.current.detect(videoRef.current);
-
-          if (codigos.length > 0 && codigos[0].rawValue) {
-            const valor = codigos[0].rawValue;
-
-            setToken(valor);
-            pararCamera();
-
-            await validarQRCode("entrada", valor);
-            return;
-          }
-        } catch {
-          // Continua tentando ler os próximos quadros.
-        }
-
-        animationRef.current = requestAnimationFrame(procurarQRCode);
-      };
-
-      animationRef.current = requestAnimationFrame(procurarQRCode);
     } catch (error: any) {
       pararCamera();
-      setErroCamera(error.message || "Não foi possível iniciar a câmera.");
+
+      setErroCamera(
+        error.message || "Não foi possível iniciar a câmera."
+      );
     }
   }
 
@@ -241,7 +332,6 @@ export default function OperacaoPortaria({
     <main className="min-h-screen bg-slate-900 text-white">
       <div className="w-full max-w-4xl mx-auto px-4 py-6 md:px-8 md:py-10 space-y-6">
 
-        {/* Cabeçalho global */}
         <Header
           showBackButton={true}
           backUrl="/portaria"
@@ -287,8 +377,12 @@ export default function OperacaoPortaria({
                 <Users className="w-5 h-5 text-green-400" />
               </div>
               <div>
-                <p className="text-xs text-slate-400">Visitantes no condomínio</p>
-                <p className="text-2xl font-bold">{visitantesDentro.length}</p>
+                <p className="text-xs text-slate-400">
+                  Visitantes no condomínio
+                </p>
+                <p className="text-2xl font-bold">
+                  {visitantesDentro.length}
+                </p>
               </div>
             </div>
           </div>
@@ -299,8 +393,12 @@ export default function OperacaoPortaria({
                 <Clock className="w-5 h-5 text-amber-400" />
               </div>
               <div>
-                <p className="text-xs text-slate-400">Aguardando autorização</p>
-                <p className="text-2xl font-bold">{pendentes.length}</p>
+                <p className="text-xs text-slate-400">
+                  Aguardando autorização
+                </p>
+                <p className="text-2xl font-bold">
+                  {pendentes.length}
+                </p>
               </div>
             </div>
           </div>
@@ -311,8 +409,12 @@ export default function OperacaoPortaria({
                 <ClipboardList className="w-5 h-5 text-blue-400" />
               </div>
               <div>
-                <p className="text-xs text-slate-400">Movimentações recentes</p>
-                <p className="text-2xl font-bold">{movimentacoes.length}</p>
+                <p className="text-xs text-slate-400">
+                  Movimentações recentes
+                </p>
+                <p className="text-2xl font-bold">
+                  {movimentacoes.length}
+                </p>
               </div>
             </div>
           </div>
@@ -333,24 +435,19 @@ export default function OperacaoPortaria({
           </div>
 
           {cameraAtiva && (
-          <div
-  className={`mb-5 bg-black rounded-xl overflow-hidden border border-slate-600 ${
-    cameraAtiva ? "" : "hidden"
-  }`}
->
-  <video
-    ref={videoRef}
-    autoPlay
-    muted
-    playsInline
-    webkit-playsinline="true"
-    className="block w-full h-72 min-h-64 bg-black object-contain rounded-lg"
-  />
+            <div className="mb-5 bg-black rounded-xl overflow-hidden border border-slate-600">
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                playsInline
+                className="w-full max-h-72 object-contain"
+              />
 
-  <div className="p-3 text-center text-sm text-slate-300">
-    Aponte a câmera para o QR Code
-  </div>
-</div>
+              <div className="p-3 text-center text-sm text-slate-300">
+                Aponte a câmera para o QR Code
+              </div>
+            </div>
           )}
 
           {erroCamera && (
@@ -435,7 +532,9 @@ export default function OperacaoPortaria({
         <section className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
           <div className="p-5 border-b border-slate-700 flex items-center justify-between">
             <div>
-              <h2 className="font-bold text-lg">Visitantes no condomínio</h2>
+              <h2 className="font-bold text-lg">
+                Visitantes no condomínio
+              </h2>
               <p className="text-xs text-slate-400 mt-1">
                 Pessoas com entrada registrada e sem saída posterior.
               </p>
@@ -458,7 +557,9 @@ export default function OperacaoPortaria({
                     <p className="font-semibold">{visitante.nome}</p>
                     <p className="text-xs text-slate-400 mt-1">
                       Unidade: {visitante.unidade ?? "Não informada"}
-                      {visitante.finalidade ? ` · ${visitante.finalidade}` : ""}
+                      {visitante.finalidade
+                        ? ` · ${visitante.finalidade}`
+                        : ""}
                     </p>
                   </div>
                   <div className="text-xs text-green-400">
@@ -510,7 +611,9 @@ export default function OperacaoPortaria({
         <section className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
           <div className="p-5 border-b border-slate-700 flex items-center justify-between">
             <div>
-              <h2 className="font-bold text-lg">Movimentações recentes</h2>
+              <h2 className="font-bold text-lg">
+                Movimentações recentes
+              </h2>
               <p className="text-xs text-slate-400 mt-1">
                 Últimos registros de entrada e saída.
               </p>
