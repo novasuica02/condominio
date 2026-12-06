@@ -124,7 +124,11 @@ async function PainelPortariaConteudo() {
   const visitantesDentro = Array.from(ultimosMovimentos.values())
     .filter((acesso) => acesso.tipo_movimento === "entrada")
     .map((acesso) => {
-      const autorizacao = acesso.portaria_autorizacoes?.[0];
+      const relacao = acesso.portaria_autorizacoes;
+
+      const autorizacao = Array.isArray(relacao)
+        ? relacao[0]
+        : relacao;
 
       return {
         id: acesso.autorizacao_id,
@@ -139,7 +143,11 @@ async function PainelPortariaConteudo() {
   const movimentacoes = (acessos || [])
     .slice(0, 20)
     .map((acesso) => {
-      const autorizacao = acesso.portaria_autorizacoes?.[0];
+      const relacao = acesso.portaria_autorizacoes;
+
+      const autorizacao = Array.isArray(relacao)
+        ? relacao[0]
+        : relacao;
 
       return {
         id: acesso.id,
