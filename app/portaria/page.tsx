@@ -8,6 +8,7 @@ import {
   Settings,
   ArrowRight,
   LockKeyhole,
+  BookOpen,
 } from "lucide-react";
 
 export const instant = false;
@@ -151,6 +152,29 @@ export default async function PortariaPage() {
               </p>
             </Link>
           )}
+
+          {/* Manual do Porteiro */}
+          <Link
+            href="/ajuda/porteiro"
+            className="group bg-slate-800 border border-slate-700 hover:border-sky-500 rounded-xl p-5 transition-all"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <div className="bg-sky-500/10 rounded-lg p-3">
+                <BookOpen className="w-6 h-6 text-sky-400" />
+              </div>
+
+              <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-sky-400 group-hover:translate-x-1 transition-all" />
+            </div>
+
+            <h2 className="text-base font-bold mb-2">
+              Manual do Porteiro
+            </h2>
+
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Consulte as orientações para validar QR Codes, registrar
+              entradas e saídas e utilizar o painel operacional.
+            </p>
+          </Link>
 
         </div>
       </div>

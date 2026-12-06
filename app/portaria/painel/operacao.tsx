@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -18,6 +19,7 @@ import {
   CheckCircle2,
   RefreshCw,
   ClipboardList,
+  BookOpen,
 } from "lucide-react";
 
 type Visitante = {
@@ -258,13 +260,23 @@ export default function OperacaoPortaria({
             </p>
           </div>
 
-          <button
-            onClick={() => router.refresh()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Atualizar painel
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/ajuda/porteiro"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-sky-700 text-sky-300 hover:bg-sky-900/30 transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              Ajuda
+            </Link>
+
+            <button
+              onClick={() => router.refresh()}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Atualizar painel
+            </button>
+          </div>
         </header>
 
         {/* Indicadores */}
@@ -322,13 +334,14 @@ export default function OperacaoPortaria({
 
           {cameraAtiva && (
             <div className="mb-5 bg-black rounded-xl overflow-hidden border border-slate-600">
-              <video
-                ref={videoRef}
-                autoPlay
-                muted
-                playsInline
-                className="w-full max-h-72 object-contain"
-              />
+          <video
+             ref={videoRef}
+             autoPlay
+             muted
+             playsInline
+             webkit-playsinline="true"
+             className="block w-full h-72 min-h-64 bg-black object-contain rounded-lg"
+          />
               <div className="p-3 text-center text-sm text-slate-300">
                 Aponte a câmera para o QR Code
               </div>
