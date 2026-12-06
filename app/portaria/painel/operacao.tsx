@@ -63,6 +63,8 @@ export default function OperacaoPortaria({
 
   const [token, setToken] = useState("");
   const [processando, setProcessando] = useState(false);
+  const [encerrandoId, setEncerrandoId] = useState<number | null>(null);
+
   const [resultado, setResultado] = useState<{
     sucesso: boolean;
     mensagem: string;
@@ -308,6 +310,54 @@ export default function OperacaoPortaria({
     }
   }
 
+  // Encerramento manual de uma visita que ainda está dentro.
+  async function encerrarVisita(visitante: Visitante) {
+    const confirmar = window.confirm(
+      `Confirma o encerramento manual da visita de ${visitante.nome}?`
+    );
+
+    if (!confirmar) return;
+
+    setEncerrandoId(visitante.id);
+    setResultado(null);
+
+    try {
+      const supabase = createClient();
+
+      const { data, error } = await supabase.rpc(
+        "portaria_registrar_saida_manual",
+        {
+          p_autorizacao_id: visitante.id,
+        }
+      );
+
+      if (error) throw error;
+
+      if (data?.sucesso === false) {
+        throw new Error(
+          data.mensagem || "Não foi possível encerrar esta visita."
+        );
+      }
+
+      setResultado({
+        sucesso: true,
+        mensagem:
+          data?.mensagem ||
+          `Saída de ${visitante.nome} registrada manualmente com sucesso.`,
+      });
+
+      router.refresh();
+    } catch (error: any) {
+      setResultado({
+        sucesso: false,
+        mensagem:
+          error.message || "Erro ao registrar a saída manual da visita.",
+      });
+    } finally {
+      setEncerrandoId(null);
+    }
+  }
+
   useEffect(() => {
     return () => {
       if (animationRef.current !== null) {
@@ -528,7 +578,7 @@ export default function OperacaoPortaria({
           )}
         </section>
 
-        {/* Visitantes dentro */}
+        {/* Visitantes dentro e encerramento manual */}
         <section className="bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
           <div className="p-5 border-b border-slate-700 flex items-center justify-between">
             <div>
@@ -551,7 +601,7 @@ export default function OperacaoPortaria({
               {visitantesDentro.map((visitante) => (
                 <div
                   key={visitante.id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                  className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                 >
                   <div>
                     <p className="font-semibold">{visitante.nome}</p>
@@ -561,10 +611,28 @@ export default function OperacaoPortaria({
                         ? ` · ${visitante.finalidade}`
                         : ""}
                     </p>
+                    <p className="text-xs text-green-400 mt-2">
+                      Entrada: {formatarData(visitante.entrada)}
+                    </p>
                   </div>
-                  <div className="text-xs text-green-400">
-                    Entrada: {formatarData(visitante.entrada)}
-                  </div>
+
+                  <button
+                    onClick={() => encerrarVisita(visitante)}
+                    disabled={encerrandoId !== null}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-amber-700 hover:bg-amber-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
+                  >
+                    {encerrandoId === visitante.id ? (
+                      <>
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                        Encerrando...
+                      </>
+                    ) : (
+                      <>
+                        <LogOut className="w-4 h-4" />
+                        Encerrar visita
+                      </>
+                    )}
+                  </button>
                 </div>
               ))}
             </div>
