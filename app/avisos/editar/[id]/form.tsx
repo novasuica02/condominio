@@ -44,12 +44,10 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  // CARREGAR SETORES E UNIDADES DO CONDOMÍNIO
   useEffect(() => {
     async function carregarDestinatarios() {
       const supabase = createClient();
 
-      // Identifica o usuário autenticado
       const {
         data: { user },
         error: userError,
@@ -60,7 +58,6 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
         return;
       }
 
-      // Busca o perfil do usuário autenticado
       const { data: perfil, error: perfilError } = await supabase
         .from("profiles")
         .select("condominio_id")
@@ -74,7 +71,6 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
 
       const condominioId = perfil.condominio_id;
 
-      // Busca setores e unidades ativos do condomínio
       const [setoresResult, unidadesResult] = await Promise.all([
         supabase
           .from("setores")
@@ -107,7 +103,6 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
     carregarDestinatarios();
   }, []);
 
-  // SELEÇÃO DE SETORES
   const alternarSetor = (id: number) => {
     setSetoresSelecionados((atuais) =>
       atuais.includes(id)
@@ -116,7 +111,6 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
     );
   };
 
-  // SELEÇÃO DE UNIDADES
   const alternarUnidade = (id: number) => {
     setUnidadesSelecionadas((atuais) =>
       atuais.includes(id)
@@ -125,16 +119,25 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
     );
   };
 
-  // ENVIO DE ARQUIVOS
-  const enviarArquivo = async (arquivo: File, identificador: string) => {
-    const supabase = createClient();
+  // Envia o arquivo para uma pasta identificada pelo condomínio.
+  // Retorna somente o caminho do objeto, nunca uma URL pública.
+  const enviarArquivo = async (
+    supabase: ReturnType<typeof createClient>,
+    arquivo: File,
+    identificador: string,
+    condominioId: number
+  ) => {
+    const extensaoOriginal = arquivo.name.split(".").pop() || "arquivo";
+    const extensao = extensaoOriginal
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
 
-    const extensao = arquivo.name.split(".").pop() || "arquivo";
-    const nomeArquivo = `${Date.now()}-${identificador}.${extensao}`;
+    const caminhoArquivo =
+      `${condominioId}/avisos/${Date.now()}-${identificador}-${crypto.randomUUID()}.${extensao || "arquivo"}`;
 
     const { error: uploadError } = await supabase.storage
       .from("documentos")
-      .upload(nomeArquivo, arquivo);
+      .upload(caminhoArquivo, arquivo);
 
     if (uploadError) {
       throw new Error(
@@ -142,16 +145,9 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
       );
     }
 
-    const {
-      data: { publicUrl },
-    } = supabase.storage
-      .from("documentos")
-      .getPublicUrl(nomeArquivo);
-
-    return publicUrl;
+    return caminhoArquivo;
   };
 
-  // SALVAR ALTERAÇÕES
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -175,23 +171,59 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
         throw new Error("Selecione pelo menos uma unidade.");
       }
 
-      // Preserva o anexo original caso não seja substituído
+      const supabase = createClient();
+
+      // Confirma a identidade e o condomínio do usuário antes de enviar arquivos.
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("Sua sessão expirou. Entre novamente.");
+      }
+
+      const { data: perfil, error: perfilError } = await supabase
+        .from("profiles")
+        .select("condominio_id")
+        .eq("id", user.id)
+        .single();
+
+      if (perfilError || !perfil?.condominio_id) {
+        throw new Error("Não foi possível identificar seu condomínio.");
+      }
+
+      const condominioId = Number(perfil.condominio_id);
+
+      if (
+        aviso.condominio_id != null &&
+        Number(aviso.condominio_id) !== condominioId
+      ) {
+        throw new Error("Este aviso não pertence ao seu condomínio.");
+      }
+
+      // Preserva o anexo original caso não seja substituído.
+      // Também mantém os endereços antigos durante a migração.
       let originalArquivoUrl = aviso.arquivo_url || null;
 
       if (arquivoOriginal) {
         originalArquivoUrl = await enviarArquivo(
+          supabase,
           arquivoOriginal,
-          "original"
+          "original",
+          condominioId
         );
       }
 
-      // Envia eventual anexo da atualização
+      // Envia eventual anexo da nova atualização.
       let novoArquivoAtualizacaoUrl: string | null = null;
 
       if (arquivoAtualizacao) {
         novoArquivoAtualizacaoUrl = await enviarArquivo(
+          supabase,
           arquivoAtualizacao,
-          "atualizacao"
+          "atualizacao",
+          condominioId
         );
       }
 
@@ -405,7 +437,6 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
               ))}
             </div>
 
-            {/* SELEÇÃO DE SETORES */}
             {distribuicao === "setores" && (
               <div className="bg-slate-900 rounded-lg p-3 flex flex-col gap-2">
                 <p className="text-xs font-semibold text-slate-400">
@@ -436,7 +467,6 @@ export default function EditarAvisoForm({ aviso }: { aviso: any }) {
               </div>
             )}
 
-            {/* SELEÇÃO DE UNIDADES */}
             {distribuicao === "unidades" && (
               <div className="bg-slate-900 rounded-lg p-3 flex flex-col gap-2">
                 <p className="text-xs font-semibold text-slate-400">

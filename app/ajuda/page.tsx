@@ -127,20 +127,30 @@ export default function AjudaPage() {
     },
     {
       id: "vcto",
-      titulo: "5. VCTO: previsão e alteração após negociação",
+      titulo: "5. VCTO: previsão e aprovação de alterações",
       icone: <CalendarClock className="w-5 h-5 text-amber-400" />,
       cor: "bg-amber-900/30",
       conteudo: (
         <div className="space-y-3 text-slate-300 text-sm">
-          <p>VCTO é a data de vencimento/previsão indicada para o atendimento do chamado. Ela ajuda você a acompanhar a previsão informada no aplicativo.</p>
+          <p>
+            VCTO é a data de vencimento/previsão indicada para o atendimento
+            do chamado. Ela ajuda você a acompanhar o prazo previsto para a
+            conclusão do serviço.
+          </p>
           <ul className="list-disc pl-5 space-y-2">
-            <li>Consulte a data exibida nos detalhes do chamado. O prazo pode considerar dias úteis e as regras de atendimento configuradas para o condomínio.</li>
+            <li>Consulte a data exibida nos detalhes do chamado. O cálculo do prazo considera dias úteis e as regras de atendimento configuradas para o condomínio.</li>
+            <li>Quando o prestador identificar que precisa de mais tempo, poderá informar uma nova data de previsão pelo aplicativo.</li>
+            <li>A alteração solicitada pelo prestador não deve ser considerada automaticamente aprovada: ela precisa ser analisada pelo morador ou pelo síndico/subsíndico.</li>
+            <li>Ao receber uma solicitação de alteração, confira a justificativa e a nova data proposta. Você poderá aprovar ou rejeitar a alteração, conforme as opções disponíveis na tela.</li>
+            <li>O síndico e o subsíndico também podem analisar e aprovar ou rejeitar a mudança.</li>
+            <li>Depois da aprovação, a nova data passa a ser a previsão válida do chamado. Se a alteração for rejeitada, consulte a situação e a data que permaneceram registradas.</li>
             <li>Se a previsão não estiver clara ou parecer incompatível com o combinado, converse com o prestador e, se necessário, com a administração.</li>
-            <li>Se o prestador precisar de mais tempo, alinhe uma nova previsão antes de atualizar a data.</li>
-            <li>Depois do alinhamento, o morador pode atualizar o VCTO na tela de detalhes quando a opção estiver disponível. O síndico e o subsíndico também podem ajustar a data.</li>
-            <li>O prestador registra o andamento e informa a necessidade de prazo adicional, mas não altera diretamente o VCTO pelo aplicativo.</li>
-            <li>Não altere a data sem acordo: a atualização deve refletir a previsão realmente combinada.</li>
           </ul>
+          <p className="text-amber-200">
+            A mudança de VCTO deve refletir uma necessidade real e uma
+            previsão razoável. A aprovação cabe ao morador ou à administração,
+            não sendo uma decisão unilateral do prestador.
+          </p>
         </div>
       ),
     },
@@ -389,6 +399,37 @@ export default function AjudaPage() {
         </div>
       ),
     },
+    {
+      id: "lgpd",
+      titulo: "19. LGPD e proteção dos dados pessoais",
+      icone: <Lock className="w-5 h-5 text-purple-400" />,
+      cor: "bg-purple-900/50",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>
+            O INDOOR utiliza informações pessoais necessárias à identificação
+            dos usuários e ao funcionamento dos serviços do condomínio,
+            observando as regras de proteção de dados pessoais previstas na
+            Lei Geral de Proteção de Dados (LGPD).
+          </p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Mantenha seus dados cadastrais corretos e atualizados.</li>
+            <li>Informe apenas dados necessários para a finalidade de cada cadastro ou solicitação.</li>
+            <li>Evite compartilhar senhas, documentos pessoais ou informações de outros moradores.</li>
+            <li>Utilize os dados de contato de outros moradores somente para assuntos pertinentes ao condomínio, respeitando a privacidade de todos.</li>
+            <li>Ao anexar fotos ou documentos em chamados, verifique se o conteúdo é necessário para explicar ou comprovar o problema.</li>
+            <li>Para consultar a Política de Privacidade e as orientações sobre o tratamento de dados pessoais, acesse o documento disponível no aplicativo.</li>
+          </ul>
+          <Link
+            href="/privacidade"
+            className="inline-flex items-center gap-2 text-blue-300 hover:text-blue-200 underline font-semibold"
+          >
+            Consultar Política de Privacidade e LGPD
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+      ),
+    },
   ];
 
   const secoesPrestador = [
@@ -461,17 +502,29 @@ export default function AjudaPage() {
     },
     {
       id: "p-vcto",
-      titulo: "5. VCTO, prazos e necessidade de mais tempo",
+      titulo: "5. VCTO, prazos e solicitação de alteração",
       icone: <CalendarClock className="w-5 h-5 text-amber-400" />,
       cor: "bg-amber-900/30",
       conteudo: (
-        <ul className="list-disc pl-5 space-y-2 text-slate-300 text-sm">
-          <li>VCTO é a data de vencimento/previsão do chamado. Consulte essa informação ao organizar os atendimentos.</li>
-          <li>O prestador não altera diretamente o VCTO pelo aplicativo.</li>
-          <li>Se precisar de prazo adicional, comunique a necessidade, explique o motivo e proponha uma data ao morador e/ou à administração.</li>
-          <li>O morador, o síndico ou o subsíndico pode atualizar a data depois do alinhamento. Não considere uma alteração como aprovada até que ela esteja combinada e registrada.</li>
-          <li>Informe com antecedência quando houver impedimento, falta de material, necessidade de peça ou dependência de terceiros.</li>
-        </ul>
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>
+            VCTO é a data de vencimento/previsão do chamado. Consulte essa
+            informação ao organizar os atendimentos.
+          </p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>O prazo inicial é calculado pelo aplicativo considerando dias úteis e as regras configuradas para o condomínio.</li>
+            <li>Se precisar de mais tempo, você pode informar uma nova data de previsão pelo aplicativo.</li>
+            <li>Ao solicitar a alteração, apresente uma justificativa clara e escolha uma data futura compatível com a necessidade do atendimento.</li>
+            <li>A nova data proposta fica sujeita à aprovação do morador ou do síndico/subsíndico. O envio da alteração não significa que ela já foi aprovada.</li>
+            <li>Acompanhe a decisão no próprio chamado. Se a alteração for aprovada, a nova data passa a ser a previsão válida. Se for rejeitada, a data anterior permanece, conforme o registro do aplicativo.</li>
+            <li>Comunique com antecedência quando houver impedimento, falta de material, necessidade de peça, nova visita ou dependência de terceiros.</li>
+          </ul>
+          <p className="text-amber-200">
+            O prestador pode solicitar a mudança da previsão, mas a decisão
+            de aprovar ou rejeitar a alteração cabe ao morador ou à
+            administração.
+          </p>
+        </div>
       ),
     },
     {

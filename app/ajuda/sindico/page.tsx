@@ -7,7 +7,7 @@ import {
   ChevronDown, ChevronUp, Settings, AlertTriangle, Mail,
   MessageCircle, ClipboardList, CalendarClock, Tags, Building2,
   History, Store, CalendarDays, Home, PawPrint, Phone,
-  UserRoundCog, DoorOpen, QrCode,
+  UserRoundCog, DoorOpen, QrCode, ShieldCheck,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -120,20 +120,37 @@ export default function ManualSindicoPage() {
     },
     {
       id: "vcto",
-      titulo: "6. VCTO: previsão, prazo e negociação",
+      titulo: "6. VCTO: previsão, prazo e aprovação de alterações",
       icone: <CalendarClock className="w-5 h-5 text-amber-400" />,
       cor: "bg-amber-900/30",
       conteudo: (
         <div className="space-y-3 text-slate-300 text-sm">
           <p><strong>VCTO</strong> é a data de vencimento/previsão registrada para o atendimento do chamado. Ela serve para orientar o acompanhamento e a comunicação com o morador.</p>
+
+          <p><strong>Cálculo do prazo inicial</strong></p>
           <ul className="list-disc pl-5 space-y-2">
-            <li>Consulte a data de VCTO apresentada no chamado e trate-a como a previsão registrada para aquele atendimento. O cálculo pode depender das regras vigentes no sistema e deve ser conferido na própria solicitação.</li>
-            <li>Ao orientar o morador ou o prestador, não presuma que feriados ou situações excepcionais estejam automaticamente considerados. Em caso de dúvida, confira a data registrada e alinhe eventual alteração com os envolvidos.</li>
-            <li>O síndico e o subsíndico podem ajustar o VCTO quando houver negociação ou necessidade justificada, assim como o morador.</li>
-            <li>O prestador não altera diretamente o VCTO no aplicativo. Se precisar de mais prazo, deve comunicar a necessidade e combinar a nova previsão com o morador/administração.</li>
-            <li>Registre a nova data somente depois de alinhá-la com o responsável e o morador. A alteração deve ficar clara no acompanhamento do chamado.</li>
+            <li>O prazo inicial considera dias úteis, e não dias corridos.</li>
+            <li>Quando o chamado é aberto após o meio-dia, o prazo inicial considerado é de dois dias úteis.</li>
+            <li>Consulte sempre a data de VCTO apresentada no próprio chamado, pois ela representa a previsão registrada no sistema.</li>
           </ul>
-          <p className="text-amber-200">A data é uma previsão operacional. Mudanças devem ser comunicadas com transparência e acompanhadas pelo histórico do chamado.</p>
+
+          <p><strong>Alteração do VCTO pelo prestador</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>O prestador pode propor e registrar uma nova data futura para a conclusão do atendimento.</li>
+            <li>A alteração feita pelo prestador é uma proposta de nova previsão e não deve ser confundida com uma aprovação automática.</li>
+            <li>A nova data depende da aprovação do morador solicitante ou do síndico/subsíndico.</li>
+            <li>O morador ou a administração deve avaliar se o novo prazo é razoável e compatível com a necessidade do atendimento.</li>
+            <li>As alterações e respectivas decisões devem ser acompanhadas pelo histórico do chamado.</li>
+          </ul>
+
+          <p><strong>Papel da administração</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>O síndico e o subsíndico podem acompanhar as propostas de alteração e realizar a aprovação administrativa quando necessário.</li>
+            <li>Em caso de divergência ou prazo excessivo, a administração deve alinhar uma previsão adequada com o prestador e o morador.</li>
+            <li>Não considere uma data proposta como aprovada antes da manifestação do morador ou da administração.</li>
+          </ul>
+
+          <p className="text-amber-200">A data de VCTO é uma previsão operacional. Propostas, aprovações e mudanças devem ser comunicadas com transparência e acompanhadas pelo histórico do chamado.</p>
         </div>
       ),
     },
@@ -408,7 +425,7 @@ export default function ManualSindicoPage() {
           <ul className="list-disc pl-5 space-y-2">
             <li><strong>Síndico e subsíndico:</strong> mesmas permissões administrativas nas funções de gestão, respeitadas as exceções específicas de cada recurso.</li>
             <li><strong>Morador:</strong> acessa os recursos destinados aos moradores, abre e acompanha os próprios chamados, comenta, anexa arquivos e participa da validação da resolução.</li>
-            <li><strong>Prestador:</strong> acessa os chamados atribuídos a ele e registra os atendimentos permitidos. Não possui acesso administrativo geral e não altera diretamente o VCTO.</li>
+            <li><strong>Prestador:</strong> acessa os chamados atribuídos a ele, registra os atendimentos permitidos e pode propor uma nova data de VCTO, sujeita à aprovação do morador ou da administração.</li>
             <li><strong>Porteiro:</strong> possui acesso direcionado ao painel da Portaria, conforme as permissões desse perfil. Não deve utilizar funcionalidades administrativas que não estejam liberadas para sua função.</li>
           </ul>
           <p>Na área de Gestão, utilize as opções disponíveis para administrar acessos e dados institucionais. Confira o perfil antes de conceder ou alterar permissões.</p>
@@ -475,6 +492,47 @@ export default function ManualSindicoPage() {
         </div>
       ),
     },
+    {
+      id: "lgpd",
+      titulo: "24. LGPD e proteção de dados pessoais",
+      icone: <ShieldCheck className="w-5 h-5 text-emerald-400" />,
+      cor: "bg-emerald-900/50",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>O INDOOR possui uma Política de Privacidade que explica como os dados pessoais são tratados no aplicativo e quais cuidados devem ser observados na utilização das informações. O tratamento deve respeitar a Lei Geral de Proteção de Dados Pessoais (LGPD – Lei nº 13.709/2018).</p>
+
+          <p><strong>Responsabilidades da administração</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Utilize os dados dos moradores, funcionários, prestadores e visitantes somente para finalidades relacionadas à administração e à operação do condomínio.</li>
+            <li>Evite coletar, cadastrar ou compartilhar informações pessoais que não sejam necessárias para a finalidade do serviço.</li>
+            <li>Não compartilhe senhas, credenciais de acesso, documentos ou informações pessoais com pessoas que não tenham autorização.</li>
+            <li>Restrinja o acesso a documentos, anexos, fotos e cadastros às pessoas que efetivamente precisam dessas informações para exercer suas funções.</li>
+            <li>Tenha cuidado especial com documentos de identificação, telefones, dados de unidades, imagens e informações de acesso à Portaria.</li>
+            <li>Ao enviar mensagens por e-mail ou WhatsApp, confira os destinatários e evite expor dados pessoais desnecessários.</li>
+          </ul>
+
+          <p><strong>Privacidade e segurança no aplicativo</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Os usuários devem acessar somente as informações permitidas pelo próprio perfil e pelas permissões do aplicativo.</li>
+            <li>Arquivos e imagens armazenados em áreas privadas devem ser acessados somente por usuários autorizados.</li>
+            <li>Mantenha os dados cadastrais atualizados e comunique à administração eventuais erros ou inconsistências.</li>
+            <li>Não utilize informações obtidas no aplicativo para finalidades particulares ou alheias à administração condominial.</li>
+            <li>Ao identificar possível acesso indevido, exposição ou uso inadequado de dados, comunique a administração para que a situação seja avaliada.</li>
+          </ul>
+
+          <p><strong>Política de Privacidade e registro de ciência</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Acesse a opção <strong>LGPD</strong> disponível no cabeçalho do aplicativo para consultar a Política de Privacidade.</li>
+            <li>Leia o documento para compreender como os dados pessoais são tratados e protegidos pelo INDOOR.</li>
+            <li>Quando solicitado, o usuário deve registrar sua ciência da versão vigente da Política de Privacidade.</li>
+            <li>O registro de ciência fica associado ao usuário e à versão da política apresentada no aplicativo.</li>
+            <li>O registro de ciência não substitui os demais deveres legais relativos à proteção de dados pessoais.</li>
+          </ul>
+
+          <p className="text-amber-200">A proteção de dados é responsabilidade de todos os usuários. A administração deve atuar com prudência, limitar o acesso às informações e utilizar os dados pessoais somente para finalidades legítimas relacionadas ao condomínio.</p>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -489,7 +547,7 @@ export default function ManualSindicoPage() {
               Manual do Síndico e Subsíndico
             </h1>
             <p className="text-sm text-slate-400 mt-1">
-              Guia administrativo do App INDOOR: chamados, reservas, áreas comuns, moradores, Portaria, cadastros e comunicação.
+              Guia administrativo do App INDOOR: chamados, reservas, áreas comuns, moradores, Portaria, cadastros, comunicação e proteção de dados.
             </p>
           </div>
         </div>

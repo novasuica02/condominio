@@ -16,6 +16,7 @@ import {
   BellRing,
   Clock,
   Loader2,
+  ShieldCheck,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -58,7 +59,6 @@ export default function Header({
   const [usuarioId, setUsuarioId] = useState("");
   const [condominioId, setCondominioId] = useState<number | null>(null);
 
-  // Carrega somente as notificações não lidas
   async function carregarNotificacoes(
     moradorId: string,
     condId: number
@@ -102,7 +102,6 @@ export default function Header({
     setCarregandoNotificacoes(false);
   }
 
-  // Carrega os dados do usuário e do condomínio
   useEffect(() => {
     async function carregarDados() {
       const supabase = createClient();
@@ -139,13 +138,14 @@ export default function Header({
         setConfig(cfg);
       }
 
-      await carregarNotificacoes(user.id, profile.condominio_id);
+      if (profile.condominio_id !== null) {
+        await carregarNotificacoes(user.id, profile.condominio_id);
+      }
     }
 
     carregarDados();
   }, []);
 
-  // Fecha o popup ao clicar fora ou pressionar ESC
   useEffect(() => {
     if (!popupAberto) return;
 
@@ -173,7 +173,6 @@ export default function Header({
     };
   }, [popupAberto]);
 
-  // Abre ou fecha o popup
   async function alternarPopup() {
     const novoEstado = !popupAberto;
     setPopupAberto(novoEstado);
@@ -183,7 +182,6 @@ export default function Header({
     }
   }
 
-  // Marca como lida e abre o destino
   async function abrirNotificacao(notificacao: Notificacao) {
     if (processandoId !== null) return;
 
@@ -205,12 +203,10 @@ export default function Header({
       return;
     }
 
-    // Remove a notificação imediatamente do popup
     setNotificacoes((anteriores) =>
       anteriores.filter((item) => item.id !== notificacao.id)
     );
 
-    // Atualiza o contador
     setNotificacoesNaoLidas((anterior) => Math.max(0, anterior - 1));
 
     const destino =
@@ -293,8 +289,6 @@ export default function Header({
 
             {popupAberto && (
               <div className="absolute right-0 top-full mt-3 w-[min(360px,calc(100vw-32px))] bg-slate-900 border border-yellow-400 rounded-xl shadow-2xl z-50 overflow-hidden">
-
-                {/* Cabeçalho amarelo-claro */}
                 <div className="bg-yellow-300 p-4 flex items-center justify-between">
                   <div>
                     <h3 className="text-slate-900 font-bold text-base">
@@ -380,7 +374,6 @@ export default function Header({
                   )}
                 </div>
 
-                {/* Rodapé azul-marinho */}
                 <div className="p-3 border-t border-slate-700 text-center bg-slate-800">
                   <p className="text-xs text-white">
                     Exibindo até 5 notificações pendentes
@@ -389,6 +382,21 @@ export default function Header({
               </div>
             )}
           </div>
+        )}
+
+        {/* LGPD */}
+        {role !== "" && (
+          <Link href="/privacidade">
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Política de Privacidade e LGPD"
+              className="bg-transparent border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white px-2 sm:px-3"
+            >
+              <ShieldCheck className="w-4 h-4 sm:mr-2 text-amber-400" />
+              <span className="hidden sm:inline">LGPD</span>
+            </Button>
+          </Link>
         )}
 
         {/* Ajuda geral */}

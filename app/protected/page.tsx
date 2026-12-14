@@ -16,8 +16,12 @@ import {
   CalendarDays,
   CalendarPlus,
   DoorOpen,
+  ShieldCheck,
+  ArrowRight,
 } from "lucide-react";
 import Header from "@/components/Header";
+
+const VERSAO_POLITICA = "1.0";
 
 async function PainelContent() {
   const supabase = await createClient();
@@ -29,7 +33,7 @@ async function PainelContent() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, condominio_id")
     .eq("id", data.user.id)
     .single();
 
@@ -50,6 +54,25 @@ async function PainelContent() {
     redirect("/chamados");
   }
 
+  // Verifica se o usuário já registrou ciência da versão atual.
+  let mostrarAvisoPrivacidade = false;
+
+  if (profile?.condominio_id) {
+    const { data: aceite, error: aceiteError } = await supabase
+      .from("aceites_politica_privacidade")
+      .select("id")
+      .eq("usuario_id", data.user.id)
+      .eq("versao_politica", VERSAO_POLITICA)
+      .maybeSingle();
+
+    if (aceiteError) {
+      console.error("Erro ao consultar ciência da política:", aceiteError);
+      mostrarAvisoPrivacidade = true;
+    } else {
+      mostrarAvisoPrivacidade = !aceite;
+    }
+  }
+
   return (
     <div className="flex-1 w-full flex flex-col min-h-screen bg-slate-900">
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4">
@@ -57,6 +80,51 @@ async function PainelContent() {
       </div>
 
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 md:p-8">
+
+        {/* AVISO DE PRIVACIDADE - APARECE PRIMEIRO */}
+        {mostrarAvisoPrivacidade && (
+          <section className="mb-6 rounded-xl border border-amber-400/50 bg-gradient-to-r from-[#192e4b] to-[#10213a] p-4 sm:p-5 shadow-lg shadow-black/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="w-11 h-11 shrink-0 rounded-lg bg-amber-400/10 flex items-center justify-center">
+                  <ShieldCheck className="h-6 w-6 text-amber-400" />
+                </div>
+
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base sm:text-lg font-bold text-white">
+                      Política de Privacidade
+                    </h2>
+
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2 py-1 rounded-full">
+                      Ciência pendente
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                    Nossa Política de Privacidade explica como seus dados
+                    pessoais são tratados e protegidos pelo INDOOR.
+                    Leia o documento e registre sua ciência.
+                  </p>
+
+                  <p className="text-xs text-slate-400 mt-1">
+                    Essa confirmação ficará registrada para a versão atual
+                    da política.
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                href="/privacidade"
+                className="shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-3 text-sm font-bold transition-colors"
+              >
+                Ler e registrar ciência
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </section>
+        )}
+
         <div className="flex justify-between items-end mb-4 sm:mb-6">
           <h1 className="text-xl sm:text-2xl font-bold text-white">
             Área do Morador
@@ -160,12 +228,12 @@ async function PainelContent() {
             </div>
           </Link>
 
-{/* Portaria */}
-{podeAcessarPortaria && (
-  <Link
-    href={isMorador ? "/portaria/autorizacoes" : "/portaria"}
-    className="group"
-  >
+          {/* Portaria */}
+          {podeAcessarPortaria && (
+            <Link
+              href={isMorador ? "/portaria/autorizacoes" : "/portaria"}
+              className="group"
+            >
               <div className="bg-slate-800 p-4 sm:p-6 rounded-2xl border border-slate-700 shadow-sm hover:border-cyan-500 hover:shadow-md transition-all h-full flex flex-col items-center text-center justify-center">
                 <div className="w-12 h-12 sm:w-14 sm:h-14 bg-cyan-900/50 text-cyan-400 rounded-full flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                   <DoorOpen className="w-6 h-6 sm:w-7 sm:h-7" />

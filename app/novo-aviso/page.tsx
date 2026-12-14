@@ -48,6 +48,8 @@ export default function NovoAvisoPage() {
   const [corpo, setCorpo] = useState("");
   const [arquivo, setArquivo] = useState<File | null>(null);
 
+  const [condominioId, setCondominioId] = useState<number | null>(null);
+
   const [torres, setTorres] = useState<Torre[]>([]);
   const [setores, setSetores] = useState<Setor[]>([]);
   const [unidades, setUnidades] = useState<Unidade[]>([]);
@@ -88,28 +90,30 @@ export default function NovoAvisoPage() {
           throw new Error("Não foi possível identificar o condomínio.");
         }
 
-        const condominioId = profile.condominio_id;
+        const condominioIdUsuario = Number(profile.condominio_id);
+
+        setCondominioId(condominioIdUsuario);
 
         const [torresResult, setoresResult, unidadesResult] =
           await Promise.all([
             supabase
               .from("torres")
               .select("id, nome")
-              .eq("condominio_id", condominioId)
+              .eq("condominio_id", condominioIdUsuario)
               .eq("ativo", true)
               .order("nome"),
 
             supabase
               .from("setores")
               .select("id, nome")
-              .eq("condominio_id", condominioId)
+              .eq("condominio_id", condominioIdUsuario)
               .eq("ativo", true)
               .order("nome"),
 
             supabase
               .from("unidades")
               .select("id, nome, numero")
-              .eq("condominio_id", condominioId)
+              .eq("condominio_id", condominioIdUsuario)
               .eq("ativo", true)
               .order("nome"),
           ]);
@@ -152,6 +156,11 @@ export default function NovoAvisoPage() {
       return;
     }
 
+    if (!condominioId) {
+      alert("Não foi possível identificar o condomínio. Atualize a página e tente novamente.");
+      return;
+    }
+
     if (
       distribuicao === "selecionados" &&
       torreIds.length === 0 &&
@@ -169,9 +178,9 @@ export default function NovoAvisoPage() {
 
     try {
       if (arquivo) {
-        const extensao = arquivo.name.split(".").pop() || "arquivo";
+        const extensao = arquivo.name.split(".").pop()?.toLowerCase() || "arquivo";
 
-        caminhoArquivo = `${Date.now()}-${crypto.randomUUID()}.${extensao}`;
+        caminhoArquivo = `${condominioId}/avisos/${Date.now()}-${crypto.randomUUID()}.${extensao}`;
 
         const { error: uploadError } = await supabase.storage
           .from("documentos")
@@ -179,11 +188,9 @@ export default function NovoAvisoPage() {
 
         if (uploadError) throw uploadError;
 
-        const { data } = supabase.storage
-          .from("documentos")
-          .getPublicUrl(caminhoArquivo);
-
-        arquivoUrl = data.publicUrl;
+        // Armazena somente o caminho. A URL temporária será gerada
+        // posteriormente, no servidor, após validar o acesso ao aviso.
+        arquivoUrl = caminhoArquivo;
       }
 
       const response = await fetch("/api/avisos", {
@@ -223,9 +230,13 @@ export default function NovoAvisoPage() {
       console.error("Erro ao publicar aviso:", error);
 
       if (caminhoArquivo) {
-        await supabase.storage
+        const { error: removeError } = await supabase.storage
           .from("documentos")
           .remove([caminhoArquivo]);
+
+        if (removeError) {
+          console.error("Erro ao remover anexo após falha:", removeError);
+        }
       }
 
       alert(
@@ -242,10 +253,8 @@ export default function NovoAvisoPage() {
     <div className="flex-1 w-full min-h-screen bg-slate-900">
       <div className="w-full max-w-4xl mx-auto flex flex-col gap-6 p-4 md:p-12">
 
-        {/* Cabeçalho padrão do aplicativo */}
         <Header />
 
-        {/* Título da página */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-800 p-6 rounded-xl border border-slate-700 shadow-sm">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-white flex items-center gap-3">
@@ -270,7 +279,6 @@ export default function NovoAvisoPage() {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
 
-          {/* Conteúdo do aviso */}
           <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-sm">
             <h2 className="text-lg font-bold text-white mb-5">
               Conteúdo do comunicado
@@ -347,7 +355,6 @@ export default function NovoAvisoPage() {
             </div>
           </div>
 
-          {/* Distribuição das notificações */}
           <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-2">
               <Bell className="w-5 h-5 text-blue-400" />
@@ -553,7 +560,6 @@ export default function NovoAvisoPage() {
             )}
           </div>
 
-          {/* Prioridade */}
           <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-sm">
             <h2 className="text-lg font-bold text-white mb-2">
               Importância do aviso
@@ -606,7 +612,6 @@ export default function NovoAvisoPage() {
             </div>
           </div>
 
-          {/* Botão de publicação */}
           <div className="flex flex-col sm:flex-row justify-end gap-3">
             <Button
               type="button"
@@ -620,7 +625,7 @@ export default function NovoAvisoPage() {
 
             <Button
               type="submit"
-              disabled={carregando || carregandoCatalogos}
+              disabled={carregando || carregandoCatalogos || !condominioId}
               className="bg-blue-600 hover:bg-blue-500 text-white min-w-[180px]"
             >
               <Send className="w-4 h-4 mr-2" />
