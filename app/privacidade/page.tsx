@@ -1,4 +1,4 @@
-const EMAIL_PRIVACIDADE_INDOOR { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, Mail, Building2, CheckCircle2, UserRound, LockKeyhole } from "lucide-react";
 import RegistrarCiencia from "./registrar-ciencia";
@@ -140,7 +140,7 @@ export default async function PrivacidadePage() {
               <li>Prestar suporte, corrigir falhas e aperfeiçoar o funcionamento e a segurança da plataforma.</li>
               <li>Prevenir fraudes, acessos indevidos e utilização incompatível com as regras do serviço.</li>
               <li>Cumprir obrigações legais ou regulatórias e permitir o exercício regular de direitos.</li>
-            </ul>const EMAIL_PRIVACIDADE_INDOOR
+            </ul>
           </section>
 
           <section>
