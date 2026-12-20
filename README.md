@@ -2,7 +2,7 @@
 
 Aplicação web de gestão e comunicação condominial. O **App INDOOR** reúne ferramentas para moradores, síndico, subsíndico, prestadores de serviços e equipe de portaria, com acesso controlado por perfil e dados vinculados ao condomínio.
 
-O projeto é utilizado no Condomínio Nova Suíça II e foi desenvolvido para centralizar a comunicação, os serviços, a administração e o controle de acesso em uma única plataforma, com experiência prioritariamente mobile.
+O projeto é utilizado no Condomínio Nova Suíça II e foi desenvolvido para centralizar a comunicação, os serviços, a administração, o controle de acesso e as operações da portaria em uma única plataforma, com experiência prioritariamente mobile.
 
 > **Atenção:** este repositório contém o código da aplicação. As credenciais, configurações do Supabase e demais serviços devem ser fornecidas por variáveis de ambiente. Nunca publique arquivos `.env.local` ou chaves reais.
 
@@ -26,6 +26,7 @@ Perfil administrativo responsável pela gestão do condomínio. Entre as funcion
 - Configuração de notificações.
 - Administração de categorias, tipos de serviço, subserviços e responsáveis.
 - Acesso aos recursos administrativos da portaria, conforme as permissões implementadas.
+- Consulta e acompanhamento das operações de entregas da portaria, incluindo histórico e registros disponíveis.
 
 ### Subsíndico
 
@@ -51,6 +52,8 @@ O morador utiliza a aplicação para consultar informações e acessar os servi�
 - Acessar classificados e profissionais indicados.
 - Criar e administrar autorizações de acesso para visitantes, prestadores e entregadores.
 - Gerar QR Codes para as autorizações de acesso, conforme as regras estabelecidas.
+- Cadastrar encomendas esperadas, facilitando a identificação de entregas destinadas à sua unidade.
+- Acompanhar o recebimento e a situação das encomendas cadastradas, conforme os recursos disponíveis.
 
 ### Prestador de serviços
 
@@ -67,7 +70,7 @@ O perfil de prestador não possui permissões administrativas de síndico ou sub
 
 ### Porteiro
 
-O perfil de porteiro é destinado à equipe responsável pelo controle operacional de entradas e saídas de visitantes no condomínio.
+O perfil de porteiro é destinado à equipe responsável pelo controle operacional de entradas e saídas de visitantes e pelo atendimento das operações de recebimento e retirada de encomendas.
 
 No painel operacional da portaria, estão disponíveis:
 
@@ -78,8 +81,15 @@ No painel operacional da portaria, estão disponíveis:
 - Visualização de solicitações de autorização que aguardam resposta do morador.
 - Consulta das movimentações recentes de entrada e saída.
 - Atualização dos dados exibidos no painel.
+- Consulta de encomendas esperadas cadastradas pelos moradores.
+- Registro de recebimento de encomendas esperadas.
+- Registro de recebimentos diretos, quando a encomenda não possui cadastro prévio.
+- Confirmação da retirada de encomendas.
+- Registro de informações sobre a pessoa que retirou a encomenda.
+- Inclusão de fotos nos registros de recebimento e retirada.
+- Consulta do histórico de entregas, com eventos, datas, responsáveis e anexos disponíveis.
 
-A validação pode ser realizada pela leitura do QR Code com a câmera do dispositivo, quando o navegador oferece suporte, ou pela digitação/colagem manual do token.
+A validação de QR Code pode ser realizada pela leitura com a câmera do dispositivo, quando o navegador oferece suporte, ou pela digitação/colagem manual do token.
 
 **Importante:** o painel operacional da portaria apresenta as solicitações que aguardam autorização, mas não realiza a aprovação ou rejeição pelo porteiro. A decisão cabe ao morador responsável pela autorização. A criação e a administração das autorizações são realizadas nas áreas próprias do sistema.
 
@@ -115,6 +125,66 @@ O módulo de portaria permite que moradores gerenciem autorizações de acesso e
 O fluxo utiliza QR Codes vinculados às autorizações. O painel operacional permite registrar entradas e saídas e consultar a situação dos visitantes e as movimentações recentes.
 
 A leitura por câmera depende de suporte do navegador e de contexto seguro (HTTPS ou localhost). A validação manual do token também está disponível.
+
+### Entregas e encomendas
+
+O módulo de Entregas integra a rotina da portaria com os moradores, permitindo controlar o recebimento e a retirada de encomendas destinadas às unidades do condomínio.
+
+O sistema contempla dois fluxos principais:
+
+**1. Encomendas esperadas**
+
+- O morador cadastra previamente uma encomenda que aguarda recebimento.
+- A portaria consulta as encomendas esperadas.
+- No momento da chegada, o funcionário registra o recebimento e pode incluir uma foto.
+- A encomenda passa a constar no controle de entregas, vinculada ao cadastro original.
+
+**2. Recebimento direto**
+
+- A portaria pode registrar uma encomenda mesmo quando não existe cadastro prévio do morador.
+- O registro identifica a unidade e as informações do destinatário.
+- Também permite anexar uma foto do recebimento.
+
+**Retirada de encomendas**
+
+- A portaria registra a confirmação da retirada.
+- O registro pode incluir o nome de quem retirou e sua relação com o destinatário.
+- O sistema mantém a identificação do funcionário responsável pela confirmação.
+- É possível anexar uma foto relacionada à retirada.
+
+**Histórico e rastreabilidade**
+
+O módulo possui uma área de histórico que permite consultar os registros das entregas e acompanhar sua sequência de eventos.
+
+São contemplados:
+
+- Cadastro da encomenda esperada, quando aplicável.
+- Recebimento da encomenda.
+- Confirmação da retirada.
+- Datas e horários dos eventos.
+- Identificação dos responsáveis pelos registros.
+- Informações de origem e destinatário.
+- Anexos e fotos associados aos eventos.
+
+O histórico permite acompanhar a movimentação da encomenda sem depender apenas de informações isoladas na tela operacional.
+
+**Fotos e armazenamento**
+
+As fotos são armazenadas no Supabase Storage, no bucket `entregas`, e seus registros são vinculados às respectivas encomendas.
+
+As regras de arquivos atualmente adotadas são:
+
+- Formatos aceitos: JPG, JPEG e WEBP.
+- Tamanho máximo: 5 MB por arquivo.
+- Arquivos PNG e PDF não fazem parte dos formatos aceitos para fotos de entregas.
+
+As validações são realizadas na aplicação e também nas operações correspondentes do banco de dados.
+
+**Permissões**
+
+O acesso às operações de portaria e ao histórico respeita as regras de autenticação, vínculo com a equipe de portaria e permissões administrativas implementadas no sistema.
+
+A consulta pelo morador é limitada às informações e operações disponibilizadas para seu perfil e sua unidade.
 
 ### Comunicação e notificações
 
@@ -273,6 +343,8 @@ Algumas pastas e arquivos importantes:
 | `app/api/` | Rotas de API do sistema. |
 | `app/ajuda/` | Manuais de ajuda para os usuários. |
 | `app/portaria/` | Páginas e funcionalidades do módulo de portaria. |
+| `app/portaria/entregas/` | Operação de recebimento, retirada e histórico de entregas. |
+| `app/entregas/` | Área de entregas disponibilizada aos moradores. |
 | `app/chamados/` | Páginas e funcionalidades do módulo de chamados. |
 | `components/` | Componentes reutilizáveis da interface. |
 | `lib/supabase/` | Clientes e integrações com Supabase. |
@@ -286,7 +358,10 @@ O Supabase é utilizado para autenticação, persistência de dados, armazenamen
 
 Os dados são organizados para atender ao contexto do condomínio e aos perfis de usuário. Políticas de Row Level Security (RLS), funções e regras do servidor devem ser consideradas ao realizar alterações no banco.
 
-O Storage também é utilizado para armazenar arquivos anexados aos chamados. Os tipos de arquivo e limites de tamanho devem respeitar as validações implementadas na aplicação e no próprio Supabase.
+O Storage é utilizado para armazenar arquivos anexados aos chamados e fotos das entregas:
+
+- Bucket `chamados`: arquivos anexados aos chamados, respeitando os formatos e limites implementados.
+- Bucket `entregas`: fotos de recebimento e retirada de encomendas, com limite de 5 MB e formatos JPG/JPEG e WEBP.
 
 **Antes de executar alterações de schema ou políticas:**
 
