@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -7,7 +6,7 @@ import {
   ChevronDown, ChevronUp, Settings, AlertTriangle, Mail,
   MessageCircle, ClipboardList, CalendarClock, Tags, Building2,
   History, Store, CalendarDays, Home, PawPrint, Phone,
-  UserRoundCog, DoorOpen, QrCode, ShieldCheck,
+  UserRoundCog, DoorOpen, QrCode, ShieldCheck, Package,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -126,14 +125,12 @@ export default function ManualSindicoPage() {
       conteudo: (
         <div className="space-y-3 text-slate-300 text-sm">
           <p><strong>VCTO</strong> é a data de vencimento/previsão registrada para o atendimento do chamado. Ela serve para orientar o acompanhamento e a comunicação com o morador.</p>
-
           <p><strong>Cálculo do prazo inicial</strong></p>
           <ul className="list-disc pl-5 space-y-2">
             <li>O prazo inicial considera dias úteis, e não dias corridos.</li>
             <li>Quando o chamado é aberto após o meio-dia, o prazo inicial considerado é de dois dias úteis.</li>
             <li>Consulte sempre a data de VCTO apresentada no próprio chamado, pois ela representa a previsão registrada no sistema.</li>
           </ul>
-
           <p><strong>Alteração do VCTO pelo prestador</strong></p>
           <ul className="list-disc pl-5 space-y-2">
             <li>O prestador pode propor e registrar uma nova data futura para a conclusão do atendimento.</li>
@@ -142,14 +139,12 @@ export default function ManualSindicoPage() {
             <li>O morador ou a administração deve avaliar se o novo prazo é razoável e compatível com a necessidade do atendimento.</li>
             <li>As alterações e respectivas decisões devem ser acompanhadas pelo histórico do chamado.</li>
           </ul>
-
           <p><strong>Papel da administração</strong></p>
           <ul className="list-disc pl-5 space-y-2">
             <li>O síndico e o subsíndico podem acompanhar as propostas de alteração e realizar a aprovação administrativa quando necessário.</li>
             <li>Em caso de divergência ou prazo excessivo, a administração deve alinhar uma previsão adequada com o prestador e o morador.</li>
             <li>Não considere uma data proposta como aprovada antes da manifestação do morador ou da administração.</li>
           </ul>
-
           <p className="text-amber-200">A data de VCTO é uma previsão operacional. Propostas, aprovações e mudanças devem ser comunicadas com transparência e acompanhadas pelo histórico do chamado.</p>
         </div>
       ),
@@ -493,8 +488,67 @@ export default function ManualSindicoPage() {
       ),
     },
     {
+      id: "entregas",
+      titulo: "24. Entregas: gestão de encomendas na portaria",
+      icone: <Package className="w-5 h-5 text-amber-400" />,
+      cor: "bg-amber-900/30",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>O módulo Entregas organiza o recebimento e a retirada de encomendas na portaria, mantendo registros das movimentações e permitindo relacionar as encomendas às unidades e aos destinatários.</p>
+
+          <p><strong>Encomendas esperadas</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>O morador pode cadastrar uma encomenda esperada pela área Entregas do aplicativo.</li>
+            <li>O cadastro prévio ajuda a portaria a identificar a encomenda quando ela chegar e a relacioná-la ao destinatário correto.</li>
+            <li>A administração pode orientar os moradores a manter os dados informados atualizados e cadastrar previamente as encomendas quando possível.</li>
+          </ul>
+
+          <p><strong>Recebimento na portaria</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Acesse o painel de Entregas da Portaria para consultar os registros e realizar as operações disponíveis.</li>
+            <li>Quando existir uma encomenda esperada, localize o cadastro correspondente e registre o recebimento.</li>
+            <li>Quando não existir cadastro prévio, a portaria também pode registrar um recebimento direto, conforme a opção disponível no painel.</li>
+            <li>Confira os dados da unidade e do destinatário antes de concluir o registro.</li>
+            <li>Quando necessário, registre uma foto da encomenda no momento do recebimento.</li>
+          </ul>
+
+          <p><strong>Retirada da encomenda</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Quando a encomenda for retirada, utilize a ação de confirmação de retirada no registro correspondente.</li>
+            <li>Informe os dados solicitados sobre quem está retirando a encomenda, incluindo nome e relação com o destinatário, quando aplicável.</li>
+            <li>Confira os dados antes de confirmar a operação.</li>
+            <li>Quando necessário, registre uma foto relacionada à retirada.</li>
+          </ul>
+
+          <p><strong>Histórico e rastreabilidade</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>O histórico permite consultar os eventos registrados, como criação, recebimento e retirada.</li>
+            <li>Os registros podem identificar quem realizou cada operação e apresentar os dados relacionados à origem e ao destinatário da encomenda.</li>
+            <li>As fotos anexadas ficam associadas aos respectivos registros e podem ser consultadas conforme as permissões de acesso.</li>
+            <li>Em caso de dúvida ou divergência, consulte o histórico antes de realizar qualquer novo procedimento.</li>
+          </ul>
+
+          <p><strong>Fotos e anexos</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>As fotos de recebimento e retirada devem estar nos formatos JPG/JPEG ou WEBP.</li>
+            <li>O limite de tamanho é de 5 MB por imagem.</li>
+            <li>Confira se a imagem corresponde à encomenda e ao evento registrado antes de concluir o envio.</li>
+          </ul>
+
+          <p><strong>Comunicação por WhatsApp</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Quando disponível, o aplicativo prepara uma mensagem com as informações da encomenda e abre o WhatsApp.</li>
+            <li>Confira o destinatário e o conteúdo da mensagem antes de prosseguir.</li>
+            <li>O envio depende da confirmação manual no próprio WhatsApp. A abertura da conversa não significa que a mensagem foi enviada.</li>
+          </ul>
+
+          <p className="text-amber-200">O módulo Entregas é diferente das autorizações de acesso da Portaria. O registro de uma encomenda não substitui uma autorização de entrada, e uma autorização para entregador não substitui o registro de recebimento da encomenda.</p>
+        </div>
+      ),
+    },
+    {
       id: "lgpd",
-      titulo: "24. LGPD e proteção de dados pessoais",
+      titulo: "25. LGPD e proteção de dados pessoais",
       icone: <ShieldCheck className="w-5 h-5 text-emerald-400" />,
       cor: "bg-emerald-900/50",
       conteudo: (
@@ -547,7 +601,7 @@ export default function ManualSindicoPage() {
               Manual do Síndico e Subsíndico
             </h1>
             <p className="text-sm text-slate-400 mt-1">
-              Guia administrativo do App INDOOR: chamados, reservas, áreas comuns, moradores, Portaria, cadastros, comunicação e proteção de dados.
+              Guia administrativo do App INDOOR: chamados, reservas, áreas comuns, moradores, Portaria, entregas, cadastros, comunicação e proteção de dados.
             </p>
           </div>
         </div>
@@ -555,7 +609,7 @@ export default function ManualSindicoPage() {
         <div className="bg-orange-900/20 border border-orange-700/50 p-4 rounded-xl flex gap-3 text-orange-200 text-sm">
           <AlertTriangle className="w-5 h-5 shrink-0" />
           <p>
-            O síndico e o subsíndico possuem as mesmas permissões administrativas nas funções de gestão, respeitadas as exceções específicas de cada recurso. Utilize o histórico dos chamados para manter decisões, prazos e atendimentos documentados.
+            O síndico e o subsíndico possuem as mesmas permissões administrativas nas funções de gestão, respeitadas as exceções específicas de cada recurso. Utilize o histórico dos chamados e das entregas para manter decisões, prazos e movimentações documentados.
           </p>
         </div>
 

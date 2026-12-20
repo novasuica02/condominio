@@ -8,7 +8,7 @@ import {
   Lock, Megaphone, Wrench, UserCircle, FileText, Users,
   ChevronDown, ChevronUp, BookOpen, ShieldAlert, ChevronRight,
   Mail, MessageCircle, ClipboardList, CalendarClock, CheckCircle2,
-  Paperclip, History, MapPin, Info,
+  Paperclip, History, MapPin, Info, Package,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -400,8 +400,77 @@ export default function AjudaPage() {
       ),
     },
     {
+      id: "entregas",
+      titulo: "19. Entregas e encomendas: acompanhar seus recebimentos",
+      icone: <Package className="w-5 h-5 text-orange-400" />,
+      cor: "bg-orange-900/50",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>
+            O módulo de Entregas permite que você cadastre encomendas que
+            estão a caminho e acompanhe os registros de recebimento realizados
+            pela portaria.
+          </p>
+
+          <p><strong>Como cadastrar uma encomenda esperada:</strong></p>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Acesse a área Entregas no aplicativo.</li>
+            <li>Utilize a opção de cadastrar uma nova encomenda esperada.</li>
+            <li>Preencha as informações solicitadas, observando os dados do destinatário e da encomenda.</li>
+            <li>Confira os dados e confirme o cadastro.</li>
+            <li>A encomenda ficará registrada para que a portaria possa consultar a previsão de recebimento.</li>
+          </ol>
+
+          <p><strong>Quando a encomenda chegar:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>A equipe da portaria poderá localizar o cadastro da encomenda esperada e registrar seu recebimento.</li>
+            <li>O recebimento fica associado à encomenda e à unidade correspondente.</li>
+            <li>A portaria pode incluir uma foto para documentar a condição da encomenda no momento do recebimento.</li>
+            <li>Quando não existir cadastro prévio, a portaria também poderá registrar um recebimento direto, conforme as opções disponíveis no sistema.</li>
+          </ul>
+
+          <p><strong>Como acompanhar:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Acesse a área Entregas para consultar os registros disponibilizados para sua unidade.</li>
+            <li>Confira as informações da encomenda e sua situação, observando se já foi recebida ou se consta como retirada.</li>
+            <li>Quando houver histórico disponível, consulte os eventos registrados para acompanhar a movimentação da encomenda.</li>
+            <li>As informações de retirada podem identificar quem realizou a retirada, a relação com o destinatário, a data e o funcionário responsável pelo registro.</li>
+          </ul>
+
+          <p><strong>Retirada da encomenda:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Quando você ou outra pessoa autorizada retirar a encomenda, a portaria deverá registrar a retirada no sistema.</li>
+            <li>O registro pode incluir o nome de quem retirou e sua relação com o destinatário.</li>
+            <li>Também pode ser incluída uma foto relacionada à retirada, conforme o procedimento adotado pela portaria.</li>
+            <li>Confira a situação da encomenda após a retirada para verificar se o registro foi realizado corretamente.</li>
+          </ul>
+
+          <p><strong>Fotos e histórico:</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>As fotos de recebimento e retirada ajudam a documentar as condições da encomenda e os eventos registrados.</li>
+            <li>Os registros ficam associados à encomenda e podem ser consultados conforme as permissões do seu perfil.</li>
+            <li>As fotos aceitas pelo sistema são JPG/JPEG e WEBP, com limite de 5 MB por arquivo. PNG e PDF não são aceitos como fotos de entregas.</li>
+          </ul>
+
+          <p className="text-amber-200">
+            O cadastro de encomenda esperada é diferente da autorização de
+            entrada de um entregador. A autorização de acesso deve ser feita
+            na área Portaria, quando necessária. O cadastro da encomenda
+            serve para facilitar a identificação e o controle do recebimento
+            pela equipe da portaria.
+          </p>
+
+          <p className="text-amber-200">
+            Se uma encomenda aparecer com situação incorreta ou se houver
+            divergência nas informações de recebimento ou retirada, entre
+            em contato com a portaria ou com a administração do condomínio.
+          </p>
+        </div>
+      ),
+    },
+    {
       id: "lgpd",
-      titulo: "19. LGPD e proteção dos dados pessoais",
+      titulo: "20. LGPD e proteção dos dados pessoais",
       icone: <Lock className="w-5 h-5 text-purple-400" />,
       cor: "bg-purple-900/50",
       conteudo: (
@@ -661,7 +730,7 @@ export default function AjudaPage() {
           </h2>
           <p className="text-slate-400 text-sm">
             Abertura de solicitações, acompanhamento, comunicação,
-            reservas e utilização da Portaria.
+            reservas, utilização da Portaria e controle de encomendas.
           </p>
         </div>
 

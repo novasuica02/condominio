@@ -20,6 +20,7 @@ import {
   ChevronUp,
   Info,
   DoorOpen,
+  Package,
 } from "lucide-react";
 import Header from "@/components/Header";
 
@@ -285,6 +286,95 @@ export default function ManualPorteiroPage() {
         </div>
       ),
     },
+    {
+      id: "entregas",
+      titulo: "11. Entregas: recebimento e retirada de encomendas",
+      icone: <Package className="w-5 h-5 text-amber-400" />,
+      cor: "bg-amber-900/30",
+      conteudo: (
+        <div className="space-y-3 text-slate-300 text-sm">
+          <p>
+            O módulo Entregas permite registrar as encomendas recebidas na
+            Portaria, acompanhar sua situação e confirmar a retirada pelo
+            destinatário ou por outra pessoa autorizada.
+          </p>
+
+          <p><strong>Acessar o módulo</strong></p>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Acesse a área de Entregas da Portaria pelo aplicativo.</li>
+            <li>Consulte as encomendas esperadas e os registros disponíveis.</li>
+            <li>Confira os dados da unidade e do destinatário antes de realizar qualquer operação.</li>
+          </ol>
+
+          <p><strong>Receber uma encomenda esperada</strong></p>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Localize a encomenda na relação de registros esperados.</li>
+            <li>Confira se a unidade e o destinatário correspondem à encomenda que chegou.</li>
+            <li>Utilize a opção de registrar o recebimento.</li>
+            <li>Quando solicitado, anexe uma foto da encomenda para documentar o recebimento.</li>
+            <li>Confirme a operação e verifique a mensagem apresentada pelo aplicativo.</li>
+          </ol>
+
+          <p><strong>Recebimento direto</strong></p>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Quando não houver cadastro prévio de encomenda esperada, utilize a opção de recebimento direto.</li>
+            <li>Informe os dados solicitados para identificar a unidade e o destinatário.</li>
+            <li>Confira as informações antes de registrar.</li>
+            <li>Quando necessário, anexe uma foto da encomenda.</li>
+            <li>Finalize o registro e confira se a operação foi confirmada.</li>
+          </ol>
+
+          <p><strong>Confirmar a retirada</strong></p>
+          <ol className="list-decimal pl-5 space-y-2">
+            <li>Localize a encomenda que será retirada.</li>
+            <li>Confira a unidade e o destinatário relacionados ao registro.</li>
+            <li>Utilize a opção de confirmar retirada.</li>
+            <li>Informe o nome de quem está retirando e a relação com o destinatário, conforme solicitado pelo aplicativo.</li>
+            <li>Quando necessário, anexe uma foto relacionada à retirada.</li>
+            <li>Confira os dados e confirme a operação.</li>
+          </ol>
+
+          <p><strong>Fotos das encomendas</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>As imagens aceitas são JPG/JPEG e WEBP.</li>
+            <li>O limite é de 5 MB por imagem.</li>
+            <li>As fotos podem documentar o recebimento e a retirada.</li>
+            <li>Antes de enviar, confira se a imagem corresponde à encomenda e à operação realizada.</li>
+          </ul>
+
+          <p><strong>Histórico de entregas</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>O histórico permite consultar os eventos registrados para as encomendas.</li>
+            <li>Entre os eventos estão a criação do registro, o recebimento e a retirada.</li>
+            <li>Os registros podem apresentar quem realizou cada operação, os dados do destinatário e a origem da encomenda.</li>
+            <li>As fotos ficam relacionadas aos respectivos eventos e podem ser consultadas pelo histórico.</li>
+            <li>Se houver dúvida sobre uma encomenda, consulte o histórico antes de realizar qualquer novo registro.</li>
+          </ul>
+
+          <p><strong>Comunicação pelo WhatsApp</strong></p>
+          <ul className="list-disc pl-5 space-y-2">
+            <li>Quando disponível, o aplicativo prepara uma mensagem com os dados da encomenda e abre o WhatsApp.</li>
+            <li>Confira o destinatário e o conteúdo antes de prosseguir.</li>
+            <li>O envio precisa ser confirmado manualmente no próprio WhatsApp.</li>
+            <li>Apenas abrir o WhatsApp não significa que a mensagem foi enviada.</li>
+          </ul>
+
+          <p className="text-amber-200">
+            <strong>Atenção:</strong> Entregas e autorizações de acesso são
+            funcionalidades diferentes. Uma encomenda registrada não representa
+            uma autorização de entrada, e uma autorização para entregador não
+            substitui o registro do recebimento da encomenda.
+          </p>
+
+          <p>
+            Em caso de divergência, erro no registro ou dificuldade para
+            concluir uma operação, comunique a administração do condomínio.
+            Não registre recebimentos ou retiradas que não correspondam ao
+            que efetivamente aconteceu.
+          </p>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -315,7 +405,7 @@ export default function ManualPorteiroPage() {
         <div className="bg-blue-900/20 border border-blue-700/50 p-4 rounded-xl flex gap-3 text-blue-200 text-sm">
           <Info className="w-5 h-5 shrink-0" />
           <p>
-            Este manual explica como registrar entradas e saídas, validar QR Codes e acompanhar as movimentações e solicitações exibidas no painel da Portaria.
+            Este manual explica como registrar entradas e saídas, validar QR Codes e acompanhar as movimentações e solicitações exibidas no painel da Portaria, além de orientar sobre o recebimento e a retirada de encomendas.
           </p>
         </div>
 
