@@ -19,6 +19,7 @@ import {
   RefreshCw,
   ClipboardList,
   BookOpen,
+  Package,
 } from "lucide-react";
 
 type Visitante = {
@@ -401,6 +402,14 @@ export default function OperacaoPortaria({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/portaria/entregas"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-amber-700 text-amber-300 hover:bg-amber-900/30 transition-colors"
+            >
+              <Package className="w-4 h-4" />
+              Encomendas
+            </Link>
+
             <Link
               href="/ajuda/porteiro"
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-sky-700 text-sky-300 hover:bg-sky-900/30 transition-colors"
