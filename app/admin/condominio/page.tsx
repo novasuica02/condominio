@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -41,6 +40,7 @@ type Unidade = {
   situacao_construcao: string | null;
   rua: string | null;
   alugada: boolean;
+  associada: boolean;
   ativo: boolean;
   condominio_id: number;
 };
@@ -98,6 +98,7 @@ const vazioUnidade = {
   situacao_construcao: "com_construcao",
   rua: "",
   alugada: false,
+  associada: false,
 };
 
 export default function CadastroCondominioPage() {
@@ -143,6 +144,7 @@ export default function CadastroCondominioPage() {
   const [formUnidade, setFormUnidade] = useState(vazioUnidade);
   const [buscaUnidade, setBuscaUnidade] = useState("");
   const [filtroTipoUnidade, setFiltroTipoUnidade] = useState("todas");
+  const [filtroAssociacaoUnidade, setFiltroAssociacaoUnidade] = useState("todas");
 
   const [moradorEditando, setMoradorEditando] = useState<Morador | null>(null);
   const formularioMoradorRef = useRef<HTMLFormElement>(null);
@@ -172,7 +174,7 @@ export default function CadastroCondominioPage() {
           .eq("condominio_id", id).order("torre_id").order("numero"),
 
         supabase.from("unidades")
-          .select("id, nome, numero, tipo_unidade, torre_id, setor_id, andar_id, situacao_construcao, rua, alugada, ativo, condominio_id")
+          .select("id, nome, numero, tipo_unidade, torre_id, setor_id, andar_id, situacao_construcao, rua, alugada, associada, ativo, condominio_id")
           .eq("condominio_id", id).order("nome"),
 
         supabase.from("profiles")
@@ -464,6 +466,7 @@ export default function CadastroCondominioPage() {
       situacao_construcao: formUnidade.situacao_construcao,
       rua: formUnidade.rua.trim() || null,
       alugada: formUnidade.alugada,
+      associada: formUnidade.associada,
       condominio_id: condominioId,
     };
 
@@ -498,6 +501,7 @@ export default function CadastroCondominioPage() {
       situacao_construcao: u.situacao_construcao || "com_construcao",
       rua: u.rua || "",
       alugada: u.alugada,
+      associada: u.associada ?? false,
     });
     limparMensagens();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -628,9 +632,12 @@ export default function CadastroCondominioPage() {
         (u.rua || "").toLowerCase().includes(termo);
       const correspondeTipo =
         filtroTipoUnidade === "todas" || u.tipo_unidade === filtroTipoUnidade;
-      return correspondeBusca && correspondeTipo;
+      const correspondeAssociacao =
+        filtroAssociacaoUnidade === "todas" ||
+        String(u.associada) === filtroAssociacaoUnidade;
+      return correspondeBusca && correspondeTipo && correspondeAssociacao;
     });
-  }, [unidades, buscaUnidade, filtroTipoUnidade]);
+  }, [unidades, buscaUnidade, filtroTipoUnidade, filtroAssociacaoUnidade]);
 
   const moradoresFiltrados = useMemo(() => {
     const termo = buscaMorador.toLowerCase().trim();
@@ -963,6 +970,17 @@ export default function CadastroCondominioPage() {
                     <label className="block text-xs text-slate-300 mb-1">Rua (opcional)</label>
                     <Input value={formUnidade.rua} onChange={(e) => setFormUnidade((f) => ({ ...f, rua: e.target.value }))} className={inputClass} />
                   </div>
+                  <div>
+                    <label className="block text-xs text-slate-300 mb-1">Associação</label>
+                    <select
+                      className={campoClass}
+                      value={String(formUnidade.associada)}
+                      onChange={(e) => setFormUnidade((f) => ({ ...f, associada: e.target.value === "true" }))}
+                    >
+                      <option value="true">Associada</option>
+                      <option value="false">Não associada</option>
+                    </select>
+                  </div>
                   <div className="flex items-center gap-2 pt-5">
                     <input id="unidade-alugada" type="checkbox" checked={formUnidade.alugada} onChange={(e) => setFormUnidade((f) => ({ ...f, alugada: e.target.checked }))} className="h-4 w-4 accent-blue-500" />
                     <label htmlFor="unidade-alugada" className="text-sm text-slate-300">Esta unidade está alugada</label>
@@ -987,9 +1005,14 @@ export default function CadastroCondominioPage() {
                   <input className={`${campoClass} pl-9`} placeholder="Buscar por identificação ou rua..." value={buscaUnidade} onChange={(e) => setBuscaUnidade(e.target.value)} />
                 </div>
                 <select className={`${campoClass} sm:w-44`} value={filtroTipoUnidade} onChange={(e) => setFiltroTipoUnidade(e.target.value)}>
-                  <option value="todas">Todas</option>
+                  <option value="todas">Todos os tipos</option>
                   <option value="casa">Casas</option>
                   <option value="lote">Lotes</option>
+                </select>
+                <select className={`${campoClass} sm:w-44`} value={filtroAssociacaoUnidade} onChange={(e) => setFiltroAssociacaoUnidade(e.target.value)}>
+                  <option value="todas">Todas as associações</option>
+                  <option value="true">Associadas</option>
+                  <option value="false">Não associadas</option>
                 </select>
               </div>
 
@@ -1001,6 +1024,9 @@ export default function CadastroCondominioPage() {
                         <p className="font-semibold">{u.nome}</p>
                         <span className="text-[11px] rounded-full bg-slate-600 px-2 py-0.5 text-slate-200">{u.tipo_unidade === "lote" ? "Lote" : "Casa"}</span>
                         <span className={`text-[11px] ${u.ativo ? "text-green-400" : "text-slate-400"}`}>{u.ativo ? "Ativa" : "Inativa"}</span>
+                        <span className={`text-[11px] rounded-full px-2 py-0.5 ${u.associada ? "bg-emerald-900/50 text-emerald-300" : "bg-slate-600 text-slate-300"}`}>
+                          {u.associada ? "Associada" : "Não associada"}
+                        </span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1">
                         {nomeDoSetor(u.setor_id)}
