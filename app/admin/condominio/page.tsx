@@ -141,6 +141,7 @@ export default function CadastroCondominioPage() {
   const [nomeAndar, setNomeAndar] = useState("");
 
   const [editandoUnidade, setEditandoUnidade] = useState<number | null>(null);
+  const [unidadeModalAberto, setUnidadeModalAberto] = useState(false);
   const [formUnidade, setFormUnidade] = useState(vazioUnidade);
   const [buscaUnidade, setBuscaUnidade] = useState("");
   const [filtroTipoUnidade, setFiltroTipoUnidade] = useState("todas");
@@ -486,12 +487,14 @@ export default function CadastroCondominioPage() {
 
     setMensagem("Unidade salva com sucesso!");
     setEditandoUnidade(null);
+    setUnidadeModalAberto(false);
     setFormUnidade(vazioUnidade);
     await carregarEstrutura(condominioId);
   };
 
   const editarUnidade = (u: Unidade) => {
     setEditandoUnidade(u.id);
+    setUnidadeModalAberto(true);
     setFormUnidade({
       nome: u.nome,
       tipo_unidade: u.tipo_unidade || "casa",
@@ -504,7 +507,6 @@ export default function CadastroCondominioPage() {
       associada: u.associada ?? false,
     });
     limparMensagens();
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const abrirEdicaoMorador = (m: Morador) => {
@@ -610,6 +612,7 @@ export default function CadastroCondominioPage() {
     setNumeroAndar("");
     setNomeAndar("");
     setEditandoUnidade(null);
+    setUnidadeModalAberto(false);
     setFormUnidade(vazioUnidade);
     limparMensagens();
   };
@@ -911,93 +914,124 @@ export default function CadastroCondominioPage() {
                     {unidades.length} unidades cadastradas · {unidades.filter((u) => u.ativo).length} ativas
                   </p>
                 </div>
+                <Button type="button" onClick={() => {
+                  setEditandoUnidade(null);
+                  setFormUnidade(vazioUnidade);
+                  limparMensagens();
+                  setUnidadeModalAberto(true);
+                }} className="bg-blue-600 hover:bg-blue-500">
+                  <Plus size={16} className="mr-2" /> Nova unidade
+                </Button>
               </div>
 
-              <form onSubmit={salvarUnidade} className="rounded-xl border border-slate-600 bg-slate-700/40 p-4 mb-5">
-                <h3 className="font-semibold mb-3">
-                  {editandoUnidade ? "Editar unidade" : "Cadastrar nova unidade"}
-                </h3>
+              {unidadeModalAberto && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-5"
+                  onMouseDown={(e) => {
+                    if (e.target === e.currentTarget && !salvandoEstrutura) {
+                      setUnidadeModalAberto(false);
+                      setEditandoUnidade(null);
+                      setFormUnidade(vazioUnidade);
+                    }
+                  }}>
+                  <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl border border-slate-600 bg-slate-800 p-4 sm:p-6 shadow-2xl">
+                    <div className="flex items-center justify-between gap-3 mb-5">
+                      <div>
+                        <h3 className="font-semibold text-lg">{editandoUnidade ? "Editar unidade" : "Cadastrar nova unidade"}</h3>
+                        <p className="text-xs text-slate-400 mt-1">Preencha os dados da unidade.</p>
+                      </div>
+                      <Button type="button" size="sm" variant="outline" disabled={salvandoEstrutura}
+                        onClick={() => {
+                          setUnidadeModalAberto(false);
+                          setEditandoUnidade(null);
+                          setFormUnidade(vazioUnidade);
+                        }}><X size={16} /></Button>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Tipo de unidade</label>
-                    <select
-                      className={campoClass}
-                      value={formUnidade.tipo_unidade}
-                      onChange={(e) => setFormUnidade((f) => ({
-                        ...f,
-                        tipo_unidade: e.target.value,
-                        situacao_construcao: e.target.value === "lote" ? "sem_construcao" : "com_construcao",
-                      }))}
-                    >
-                      <option value="casa">Casa</option>
-                      <option value="lote">Lote</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Identificação / número</label>
-                    <Input required placeholder="Ex.: 001, 002A, 003B" value={formUnidade.nome} onChange={(e) => setFormUnidade((f) => ({ ...f, nome: e.target.value }))} className={inputClass} />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Setor</label>
-                    <select className={campoClass} value={formUnidade.setor_id} onChange={(e) => setFormUnidade((f) => ({ ...f, setor_id: e.target.value }))}>
-                      <option value="">Sem setor</option>
-                      {setores.filter((s) => s.ativo).map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Torre / bloco (opcional)</label>
-                    <select className={campoClass} value={formUnidade.torre_id} onChange={(e) => setFormUnidade((f) => ({ ...f, torre_id: e.target.value, andar_id: "" }))}>
-                      <option value="">Sem torre</option>
-                      {torres.filter((t) => t.ativo).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Andar (opcional)</label>
-                    <select className={campoClass} value={formUnidade.andar_id} onChange={(e) => setFormUnidade((f) => ({ ...f, andar_id: e.target.value }))} disabled={!formUnidade.torre_id}>
-                      <option value="">Sem andar</option>
-                      {andares.filter((a) => a.ativo && String(a.torre_id) === formUnidade.torre_id).map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Situação da construção</label>
-                    <select className={campoClass} value={formUnidade.situacao_construcao} onChange={(e) => setFormUnidade((f) => ({ ...f, situacao_construcao: e.target.value }))}>
-                      <option value="com_construcao">Com construção</option>
-                      <option value="sem_construcao">Sem construção</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Rua (opcional)</label>
-                    <Input value={formUnidade.rua} onChange={(e) => setFormUnidade((f) => ({ ...f, rua: e.target.value }))} className={inputClass} />
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">Associação</label>
-                    <select
-                      className={campoClass}
-                      value={String(formUnidade.associada)}
-                      onChange={(e) => setFormUnidade((f) => ({ ...f, associada: e.target.value === "true" }))}
-                    >
-                      <option value="true">Associada</option>
-                      <option value="false">Não associada</option>
-                    </select>
-                  </div>
-                  <div className="flex items-center gap-2 pt-5">
-                    <input id="unidade-alugada" type="checkbox" checked={formUnidade.alugada} onChange={(e) => setFormUnidade((f) => ({ ...f, alugada: e.target.checked }))} className="h-4 w-4 accent-blue-500" />
-                    <label htmlFor="unidade-alugada" className="text-sm text-slate-300">Esta unidade está alugada</label>
+                    <form onSubmit={salvarUnidade}>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Tipo de unidade</label>
+                          <select className={campoClass} value={formUnidade.tipo_unidade}
+                            onChange={(e) => setFormUnidade((f) => ({
+                              ...f, tipo_unidade: e.target.value,
+                              situacao_construcao: e.target.value === "lote" ? "sem_construcao" : "com_construcao",
+                            }))}>
+                            <option value="casa">Casa</option><option value="lote">Lote</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Identificação / número</label>
+                          <Input required placeholder="Ex.: 001, 002A, 003B" value={formUnidade.nome}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, nome: e.target.value }))} className={inputClass} />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Rua (opcional)</label>
+                          <Input placeholder="Nome da rua" value={formUnidade.rua}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, rua: e.target.value }))} className={inputClass} />
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Setor</label>
+                          <select className={campoClass} value={formUnidade.setor_id}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, setor_id: e.target.value }))}>
+                            <option value="">Sem setor</option>
+                            {setores.filter((s) => s.ativo).map((s) => <option key={s.id} value={s.id}>{s.nome}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Torre / bloco (opcional)</label>
+                          <select className={campoClass} value={formUnidade.torre_id}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, torre_id: e.target.value, andar_id: "" }))}>
+                            <option value="">Sem torre</option>
+                            {torres.filter((t) => t.ativo).map((t) => <option key={t.id} value={t.id}>{t.nome}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Andar (opcional)</label>
+                          <select className={campoClass} value={formUnidade.andar_id}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, andar_id: e.target.value }))}
+                            disabled={!formUnidade.torre_id}>
+                            <option value="">Sem andar</option>
+                            {andares.filter((a) => a.ativo && String(a.torre_id) === formUnidade.torre_id).map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Situação da construção</label>
+                          <select className={campoClass} value={formUnidade.situacao_construcao}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, situacao_construcao: e.target.value }))}>
+                            <option value="com_construcao">Com construção</option><option value="sem_construcao">Sem construção</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs text-slate-300 mb-1">Associação</label>
+                          <select className={campoClass} value={String(formUnidade.associada)}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, associada: e.target.value === "true" }))}>
+                            <option value="true">Associada</option><option value="false">Não associada</option>
+                          </select>
+                        </div>
+                        <div className="flex items-center gap-2 pt-2">
+                          <input id="unidade-alugada" type="checkbox" checked={formUnidade.alugada}
+                            onChange={(e) => setFormUnidade((f) => ({ ...f, alugada: e.target.checked }))}
+                            className="h-4 w-4 accent-blue-500" />
+                          <label htmlFor="unidade-alugada" className="text-sm text-slate-300">Esta unidade está alugada</label>
+                        </div>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-4">A identificação será usada como nome e número da unidade.</p>
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        <Button type="submit" disabled={salvandoEstrutura} className="bg-blue-600 hover:bg-blue-500">
+                          {salvandoEstrutura ? <Loader2 className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />}
+                          {editandoUnidade ? "Salvar alterações" : "Cadastrar unidade"}
+                        </Button>
+                        <Button type="button" variant="outline" disabled={salvandoEstrutura}
+                          onClick={() => {
+                            setUnidadeModalAberto(false);
+                            setEditandoUnidade(null);
+                            setFormUnidade(vazioUnidade);
+                          }}>Cancelar</Button>
+                      </div>
+                    </form>
                   </div>
                 </div>
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <Button disabled={salvandoEstrutura} className="bg-blue-600 hover:bg-blue-500">
-                    {salvandoEstrutura ? <Loader2 className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />}
-                    {editandoUnidade ? "Salvar alterações" : "Cadastrar unidade"}
-                  </Button>
-                  {editandoUnidade && <Button type="button" variant="outline" onClick={() => { setEditandoUnidade(null); setFormUnidade(vazioUnidade); }}>Cancelar edição</Button>}
-                </div>
-                <p className="text-xs text-slate-500 mt-3">
-                  A identificação será usada como nome e número da unidade. O cadastro existente não será excluído.
-                </p>
-              </form>
+              )}
 
               <div className="flex flex-col sm:flex-row gap-2 mb-3">
                 <div className="relative flex-1">
@@ -1016,32 +1050,26 @@ export default function CadastroCondominioPage() {
                 </select>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {unidadesFiltradas.map((u) => (
-                  <div key={u.id} className="rounded-lg bg-slate-700/60 border border-slate-600 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold">{u.nome}</p>
-                        <span className="text-[11px] rounded-full bg-slate-600 px-2 py-0.5 text-slate-200">{u.tipo_unidade === "lote" ? "Lote" : "Casa"}</span>
-                        <span className={`text-[11px] ${u.ativo ? "text-green-400" : "text-slate-400"}`}>{u.ativo ? "Ativa" : "Inativa"}</span>
-                        <span className={`text-[11px] rounded-full px-2 py-0.5 ${u.associada ? "bg-emerald-900/50 text-emerald-300" : "bg-slate-600 text-slate-300"}`}>
-                          {u.associada ? "Associada" : "Não associada"}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 mt-1">
-                        {nomeDoSetor(u.setor_id)}
-                        {u.torre_id ? ` · ${nomeDaTorre(u.torre_id)}` : ""}
-                        {u.andar_id ? ` · ${nomeDoAndar(u.andar_id)}` : ""}
-                        {u.alugada ? " · Alugada" : ""}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {u.situacao_construcao === "sem_construcao" ? "Sem construção" : "Com construção"}
-                        {u.rua ? ` · ${u.rua}` : ""}
-                      </p>
+                  <div key={u.id} className="rounded-lg bg-slate-700/60 border border-slate-600 px-3 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0 flex-1">
+                      <span className="font-semibold">{u.nome}</span>
+                      <span className="text-xs text-slate-300">{u.tipo_unidade === "lote" ? "Lote" : "Casa"}</span>
+                      {u.rua && <span className="text-xs text-slate-300">{u.rua}</span>}
+                      {u.setor_id && <span className="text-xs text-slate-400">{nomeDoSetor(u.setor_id)}</span>}
+                      {u.torre_id && <span className="text-xs text-slate-400">{nomeDaTorre(u.torre_id)}</span>}
+                      {u.andar_id && <span className="text-xs text-slate-400">{nomeDoAndar(u.andar_id)}</span>}
+                      <span className="text-xs text-slate-400">{u.situacao_construcao === "sem_construcao" ? "Sem construção" : "Com construção"}</span>
+                      {u.alugada && <span className="text-xs text-amber-300">Alugada</span>}
+                      <span className={`text-[11px] ${u.ativo ? "text-green-400" : "text-slate-400"}`}>{u.ativo ? "Ativa" : "Inativa"}</span>
+                      <span className={`text-[11px] rounded-full px-2 py-0.5 ${u.associada ? "bg-emerald-900/50 text-emerald-300" : "bg-slate-600 text-slate-300"}`}>
+                        {u.associada ? "Associada" : "Não associada"}
+                      </span>
                     </div>
-                    <div className="flex gap-2 shrink-0">
-                      <Button type="button" size="sm" variant="outline" onClick={() => editarUnidade(u)}><Pencil size={14} /></Button>
-                      <Button type="button" size="sm" variant="outline" onClick={() => alterarAtivo("unidades", u.id, u.ativo)}><Power size={14} /></Button>
+                    <div className="flex gap-1.5 shrink-0 ml-auto">
+                      <Button type="button" size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => editarUnidade(u)} aria-label={`Editar unidade ${u.nome}`}><Pencil size={14} /></Button>
+                      <Button type="button" size="sm" variant="outline" className="h-8 w-8 p-0" onClick={() => alterarAtivo("unidades", u.id, u.ativo)} aria-label={`${u.ativo ? "Inativar" : "Reativar"} unidade ${u.nome}`}><Power size={14} /></Button>
                     </div>
                   </div>
                 ))}
