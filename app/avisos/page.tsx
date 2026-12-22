@@ -1,4 +1,6 @@
 
+export const instant = false;
+
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
@@ -24,6 +26,7 @@ import Header from "@/components/Header";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import BotaoExcluirAviso from "./botao-excluir";
+import IrParaAviso from "./ir-para-aviso";
 
 function obterCaminhoArquivo(valor: string | null) {
   if (!valor) return "";
@@ -133,7 +136,6 @@ async function ListaAvisos() {
     );
   }
 
-  // Gera os links assinados do anexo original e de cada atualização.
   const avisosComLinks = await Promise.all(
     avisos.map(async (aviso) => {
       const historico = [...(aviso.avisos_historico || [])].sort(
@@ -173,7 +175,8 @@ async function ListaAvisos() {
         return (
           <Card
             key={aviso.id}
-            className="bg-slate-800 border-slate-700 shadow-sm overflow-hidden border-l-4 border-l-blue-500"
+            id={`aviso-${aviso.id}`}
+            className="bg-slate-800 border-slate-700 shadow-sm overflow-hidden border-l-4 border-l-blue-500 scroll-mt-6"
           >
             <CardHeader className="pb-3 flex flex-row items-start justify-between bg-slate-800/50">
               <div className="flex items-start gap-3">
@@ -373,10 +376,47 @@ async function AvisosHeader() {
   );
 }
 
-export default function AvisosPage() {
+export default async function AvisosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ aviso?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const rawAviso = params.aviso;
+
+  const avisoId = Number(
+    Array.isArray(rawAviso) ? rawAviso[0] : rawAviso
+  );
+
+  if (Number.isSafeInteger(avisoId) && avisoId > 0) {
+    const supabase = await createClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user) {
+      const { error } = await supabase.rpc(
+        "registrar_abertura_aviso",
+        {
+          p_aviso_id: avisoId,
+        }
+      );
+
+      if (error) {
+        console.error(
+          "Erro ao registrar abertura do aviso:",
+          error.message
+        );
+      }
+    }
+  }
+
   return (
     <div className="flex-1 w-full flex flex-col items-center p-4 md:p-12 bg-slate-900 min-h-screen">
       <div className="w-full max-w-4xl flex flex-col gap-6">
+        <IrParaAviso />
+
         <Suspense
           fallback={
             <div className="h-24 animate-pulse bg-slate-800 rounded-xl" />

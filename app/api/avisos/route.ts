@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -21,24 +20,18 @@ type PublicarAviso = {
 function idsValidos(ids: unknown): ids is number[] {
   return (
     Array.isArray(ids) &&
-    ids.every(
-      (id) => Number.isInteger(id) && id > 0
-    )
+    ids.every((id) => Number.isInteger(id) && id > 0)
   );
 }
 
 function respostaErro(mensagem: string, status = 400) {
-  return NextResponse.json(
-    { error: mensagem },
-    { status }
-  );
+  return NextResponse.json({ error: mensagem }, { status });
 }
 
 export async function POST(request: Request) {
   let avisoId: number | null = null;
 
   try {
-    // 1. Validar autenticação
     const supabase = await createClient();
 
     const {
@@ -47,13 +40,9 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return respostaErro(
-        "Usuário não autenticado.",
-        401
-      );
+      return respostaErro("Usuário não autenticado.", 401);
     }
 
-    // 2. Buscar perfil administrativo
     const { data: perfil, error: perfilError } =
       await supabaseAdmin
         .from("profiles")
@@ -75,27 +64,28 @@ export async function POST(request: Request) {
     const condominioId = perfil.condominio_id;
 
     if (!condominioId) {
-      return respostaErro(
-        "Condomínio não identificado."
-      );
+      return respostaErro("Condomínio não identificado.");
     }
 
-    // 3. Validar conteúdo recebido
     const dados = (await request.json()) as PublicarAviso;
 
     const titulo = dados.titulo?.trim();
     const corpo = dados.corpo?.trim();
 
-    if (!titulo || !corpo) {
-      return respostaErro(
-        "Título e mensagem são obrigatórios."
-      );
+    if (!titulo) {
+      return respostaErro("O título do aviso é obrigatório.");
     }
 
-    if (titulo.length > 200 || corpo.length > 20000) {
-      return respostaErro(
-        "O título ou a mensagem ultrapassou o limite permitido."
-      );
+    if (titulo.length > 200) {
+      return respostaErro("O título ultrapassou o limite de 200 caracteres.");
+    }
+
+    if (!corpo) {
+      return respostaErro("A mensagem do aviso é obrigatória.");
+    }
+
+    if (corpo.length > 20000) {
+      return respostaErro("A mensagem ultrapassou o limite de 20.000 caracteres.");
     }
 
     const arquivo_url = dados.arquivo_url || null;
@@ -116,26 +106,16 @@ export async function POST(request: Request) {
       return respostaErro("Distribuição inválida.");
     }
 
-    const torreIds = [
-      ...new Set(distribuicao.torre_ids ?? []),
-    ];
-
-    const setorIds = [
-      ...new Set(distribuicao.setor_ids ?? []),
-    ];
-
-    const unidadeIds = [
-      ...new Set(distribuicao.unidade_ids ?? []),
-    ];
+    const torreIds = [...new Set(distribuicao.torre_ids ?? [])];
+    const setorIds = [...new Set(distribuicao.setor_ids ?? [])];
+    const unidadeIds = [...new Set(distribuicao.unidade_ids ?? [])];
 
     if (
       !idsValidos(torreIds) ||
       !idsValidos(setorIds) ||
       !idsValidos(unidadeIds)
     ) {
-      return respostaErro(
-        "Existem identificadores inválidos."
-      );
+      return respostaErro("Existem identificadores inválidos.");
     }
 
     if (
@@ -158,7 +138,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Identificar moradores destinatários
     let destinatarios: string[] = [];
 
     if (distribuicao.tipo === "todos") {
@@ -176,7 +155,6 @@ export async function POST(request: Request) {
     if (distribuicao.tipo === "selecionados") {
       const unidadesEncontradas = new Set<number>();
 
-      // Validar torres selecionadas
       if (torreIds.length > 0) {
         const { data, error } = await supabaseAdmin
           .from("torres")
@@ -194,7 +172,6 @@ export async function POST(request: Request) {
         }
       }
 
-      // Validar setores selecionados
       if (setorIds.length > 0) {
         const { data, error } = await supabaseAdmin
           .from("setores")
@@ -212,7 +189,6 @@ export async function POST(request: Request) {
         }
       }
 
-      // Validar unidades selecionadas diretamente
       if (unidadeIds.length > 0) {
         const { data, error } = await supabaseAdmin
           .from("unidades")
@@ -234,7 +210,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // Buscar unidades pertencentes aos setores selecionados
       if (setorIds.length > 0) {
         const { data, error } = await supabaseAdmin
           .from("unidades")
@@ -250,7 +225,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // Buscar unidades pertencentes às torres selecionadas
       if (torreIds.length > 0) {
         const { data, error } = await supabaseAdmin
           .from("unidades")
@@ -266,7 +240,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // Buscar moradores vinculados às unidades encontradas
       const listaUnidades = Array.from(unidadesEncontradas);
 
       if (listaUnidades.length > 0) {
@@ -283,10 +256,8 @@ export async function POST(request: Request) {
       }
     }
 
-    // Evitar notificações duplicadas
     destinatarios = [...new Set(destinatarios)];
 
-    // 5. Criar o aviso
     const { data: aviso, error: avisoError } =
       await supabaseAdmin
         .from("avisos")
@@ -304,36 +275,27 @@ export async function POST(request: Request) {
 
     avisoId = aviso.id;
 
-    // 6. Criar notificações individuais
     if (
       distribuicao.tipo !== "nenhum" &&
       destinatarios.length > 0
     ) {
-      const notificacoes = destinatarios.map(
-        (moradorId) => ({
-          condominio_id: condominioId,
-          morador_id: moradorId,
-          tipo: "aviso_novo",
-          titulo:
-            prioridade === "urgente"
-              ? `URGENTE: ${titulo}`
-              : `Novo aviso: ${titulo}`,
-          mensagem: corpo,
-          modulo: "avisos",
-          referencia_id: aviso.id,
-          url_destino: "/avisos",
-          prioridade,
-          evento_chave:
-            `aviso:${aviso.id}:morador:${moradorId}`,
-        })
-      );
+      const notificacoes = destinatarios.map((moradorId) => ({
+        condominio_id: condominioId,
+        morador_id: moradorId,
+        tipo: "aviso_novo",
+        titulo:
+          prioridade === "urgente"
+            ? `URGENTE: ${titulo}`
+            : `Novo aviso: ${titulo}`,
+        mensagem: corpo,
+        modulo: "avisos",
+        referencia_id: aviso.id,
+        url_destino: "/avisos",
+        prioridade,
+        evento_chave: `aviso:${aviso.id}:morador:${moradorId}`,
+      }));
 
-      // Inserir notificações em lotes de até 500
-      for (
-        let i = 0;
-        i < notificacoes.length;
-        i += 500
-      ) {
+      for (let i = 0; i < notificacoes.length; i += 500) {
         const lote = notificacoes.slice(i, i + 500);
 
         const { error } = await supabaseAdmin
@@ -352,19 +314,10 @@ export async function POST(request: Request) {
           ? 0
           : destinatarios.length,
     });
-
   } catch (error) {
     console.error("Erro ao publicar aviso:", error);
 
-    // Limpar notificações e aviso se a operação falhar
     if (avisoId !== null) {
-      await supabaseAdmin
-        .from("notificacoes_morador")
-        .delete()
-        .eq("condominio_id", 0)
-        .eq("modulo", "avisos")
-        .eq("referencia_id", avisoId);
-
       await supabaseAdmin
         .from("notificacoes_morador")
         .delete()

@@ -35,6 +35,8 @@ interface Notificacao {
   lida_em: string | null;
   created_at: string;
   url_destino: string | null;
+  modulo: string | null;
+  referencia_id: number | null;
 }
 
 export default function Header({
@@ -70,7 +72,9 @@ export default function Header({
 
     const { data, error } = await supabase
       .from("notificacoes_morador")
-      .select("id, tipo, titulo, mensagem, lida_em, created_at, url_destino")
+      .select(
+        "id, tipo, titulo, mensagem, lida_em, created_at, url_destino, modulo, referencia_id"
+      )
       .eq("condominio_id", condId)
       .eq("morador_id", moradorId)
       .is("lida_em", null)
@@ -216,10 +220,20 @@ export default function Header({
         ? notificacao.url_destino
         : "/avisos";
 
+    let destinoFinal = destino;
+
+    if (
+      notificacao.modulo === "avisos" &&
+      notificacao.referencia_id !== null
+    ) {
+      const separador = destino.includes("?") ? "&" : "?";
+      destinoFinal = `${destino}${separador}aviso=${notificacao.referencia_id}`;
+    }
+
     setPopupAberto(false);
     setProcessandoId(null);
 
-    router.push(destino);
+    router.push(destinoFinal);
   }
 
   const isAdmin = role === "sindico" || role === "subsindico";
@@ -262,7 +276,6 @@ export default function Header({
           {nomeUsuario}
         </span>
 
-        {/* Central de notificações */}
         {role !== "" && (
           <div className="relative" ref={popupRef}>
             <Button
@@ -384,7 +397,6 @@ export default function Header({
           </div>
         )}
 
-        {/* LGPD */}
         {role !== "" && (
           <Link href="/privacidade">
             <Button
@@ -399,7 +411,6 @@ export default function Header({
           </Link>
         )}
 
-        {/* Ajuda geral */}
         {role !== "" && (
           <Link href="/ajuda">
             <Button
@@ -413,7 +424,6 @@ export default function Header({
           </Link>
         )}
 
-        {/* Manual administrativo */}
         {isAdmin && (
           <Link href="/ajuda/sindico">
             <Button
@@ -428,7 +438,6 @@ export default function Header({
           </Link>
         )}
 
-        {/* Sair */}
         <form action="/auth/logout" method="post">
           <Button
             variant="outline"
